@@ -2,4 +2,37 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pionachi.com/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://pionachi.com/privacy/</loc><lastmod>2026-11-02</lastmod></url>
+  <!-- games:start -->
+  <url><loc>https://pionachi.com/g/</loc></url>
+  <url><loc>https://pionachi.com/g/ageofcastledefense/</loc></url>
+  <url><loc>https://pionachi.com/g/afterlight/</loc></url>
+  <url><loc>https://pionachi.com/g/cast/</loc></url>
+  <url><loc>https://pionachi.com/g/cloudkitchen/</loc></url>
+  <url><loc>https://pionachi.com/g/colortower/</loc></url>
+  <url><loc>https://pionachi.com/g/colorville/</loc></url>
+  <url><loc>https://pionachi.com/g/drifter/</loc></url>
+  <url><loc>https://pionachi.com/g/echoworkshop/</loc></url>
+  <url><loc>https://pionachi.com/g/firstflight/</loc></url>
+  <url><loc>https://pionachi.com/g/fledge/</loc></url>
+  <url><loc>https://pionachi.com/g/foldport/</loc></url>
+  <url><loc>https://pionachi.com/g/kindling/</loc></url>
+  <url><loc>https://pionachi.com/g/lastcrateafloat/</loc></url>
+  <url><loc>https://pionachi.com/g/marblepath/</loc></url>
+  <url><loc>https://pionachi.com/g/orbitsort/</loc></url>
+  <url><loc>https://pionachi.com/g/paperflock/</loc></url>
+  <url><loc>https://pionachi.com/g/ricoshot/</loc></url>
+  <url><loc>https://pionachi.com/g/ringsort/</loc></url>
+  <url><loc>https://pionachi.com/g/shadoworchard/</loc></url>
+  <url><loc>https://pionachi.com/g/snowpark/</loc></url>
+  <url><loc>https://pionachi.com/g/spincascade/</loc></url>
+  <url><loc>https://pionachi.com/g/spinmatch/</loc></url>
+  <url><loc>https://pionachi.com/g/stacktwist/</loc></url>
+  <url><loc>https://pionachi.com/g/threadboundexpress/</loc></url>
+  <url><loc>https://pionachi.com/g/tideglass/</loc></url>
+  <url><loc>https://pionachi.com/g/toybox/</loc></url>
+  <url><loc>https://pionachi.com/g/twistack/</loc></url>
+  <url><loc>https://pionachi.com/g/vaultbreaker/</loc></url>
+  <url><loc>https://pionachi.com/g/wobbleriders/</loc></url>
+  <url><loc>https://pionachi.com/g/yield/</loc></url>
+  <!-- games:end -->
 </urlset>
