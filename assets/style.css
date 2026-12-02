@@ -162,7 +162,17 @@ td { color: #42483f; }
 .store-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .store-soon { font-size: 14px; font-weight: 800; color: var(--muted); border: 1px dashed #cfd2c6; padding: 12px 18px; border-radius: 10px; }
 
-.shot-strip { display: flex; gap: 16px; overflow-x: auto; padding: 4px 2px 18px; scroll-snap-type: x proximity; }
+.shots { position: relative; }
+.shot-strip { display: flex; gap: 16px; overflow-x: auto; padding: 4px 2px 18px; scroll-snap-type: x proximity; cursor: grab; }
+.shot-strip.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.shot-strip:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; border-radius: 16px; }
+.shot-nav { position: absolute; top: calc(50% - 9px); transform: translateY(-50%); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: rgba(255, 253, 248, 0.94); color: var(--ink); font: 800 20px/1 "Nunito Sans", "Trebuchet MS", Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(41, 46, 40, 0.16); transition: opacity 0.2s; }
+.shot-nav[hidden] { display: none; }
+.shot-nav:disabled { opacity: 0; pointer-events: none; }
+.shot-nav:hover { background: #fff; color: var(--coral-ink); }
+.shot-nav:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+.shot-prev { left: 10px; }
+.shot-next { right: 10px; }
 .shot { height: 480px; width: auto; flex: none; border-radius: 16px; border: 1px solid var(--line); background: var(--card); scroll-snap-align: start; }
 .game-about { max-width: 780px; }
 .game-about h2 { margin-top: 36px; }

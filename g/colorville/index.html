@@ -22,14 +22,13 @@
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>pionachi<span class="brand-dot">.</span></span></a>
     <nav aria-label="Main">
-      <a href="/g/">Games</a>
       <a href="/privacy/">Privacy</a>
       <a class="nav-contact" href="mailto:support@pionachi.com">Say hello ↗</a>
     </nav>
   </header>
 
   <main id="main" class="wrap">
-    <a class="back-link" href="/g/">← All games</a>
+    <a class="back-link" href="/">← Home</a>
     <section class="game-hero">
       <img class="game-icon" src="/g/colorville/icon.webp" width="128" height="128" alt="">
       <div>
@@ -43,7 +42,7 @@
     </section>
 
     <section class="shots" aria-label="Screenshots">
-      <div class="shot-strip">
+      <div class="shot-strip" tabindex="0">
         <img class="shot" src="/g/colorville/shot-1.webp" alt="Colorville: Paint Shop screenshot 1" loading="lazy">
         <img class="shot" src="/g/colorville/shot-2.webp" alt="Colorville: Paint Shop screenshot 2" loading="lazy">
         <img class="shot" src="/g/colorville/shot-3.webp" alt="Colorville: Paint Shop screenshot 3" loading="lazy">
@@ -51,7 +50,10 @@
         <img class="shot" src="/g/colorville/shot-5.webp" alt="Colorville: Paint Shop screenshot 5" loading="lazy">
         <img class="shot" src="/g/colorville/shot-6.webp" alt="Colorville: Paint Shop screenshot 6" loading="lazy">
       </div>
+      <button class="shot-nav shot-prev" type="button" aria-label="Previous screenshots" hidden>←</button>
+      <button class="shot-nav shot-next" type="button" aria-label="Next screenshots" hidden>→</button>
     </section>
+    <script src="/assets/shots.js" defer></script>
 
     <section class="doc game-about">
       <h2>About the game</h2>
@@ -75,7 +77,6 @@
     <div class="wrap">
       <span>© 2026 Pionachi. Little pieces. Big possibilities.</span>
       <nav aria-label="Footer">
-        <a href="/g/">Games</a>
         <a href="/privacy/">Privacy policy</a>
         <a href="mailto:support@pionachi.com">support@pionachi.com</a>
       </nav>

@@ -18,6 +18,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SITE = "https://pionachi.com"
+# False: no "Games" link in the menus and /g/ redirects home; each /g/<slug>/ page still opens by URL.
+# Set True to list the games again.
+LIST_GAMES = False
 PLATFORMS = {"android", "ios"}
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PLAY_URL = "https://play.google.com/store/apps/details?id={}"
@@ -230,6 +233,8 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
         og = (f'\n  <meta property="og:image" content="{esc(SITE + og_image)}">'
               '\n  <meta name="twitter:card" content="summary_large_image">')
     js = f"\n  <script>{script}</script>" if script else ""
+    current = ' aria-current="page"' if path == "/g/" else ""
+    games_link = f'\n      <a href="/g/"{current}>Games</a>' if LIST_GAMES else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -251,8 +256,7 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
 
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>pionachi<span class="brand-dot">.</span></span></a>
-    <nav aria-label="Main">
-      <a href="/g/"{' aria-current="page"' if path == "/g/" else ""}>Games</a>
+    <nav aria-label="Main">{games_link}
       <a href="/privacy/">Privacy</a>
       <a class="nav-contact" href="mailto:support@pionachi.com">Say hello ↗</a>
     </nav>
@@ -260,12 +264,13 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
 """
 
 
-FOOTER = """
+def _footer() -> str:
+    games_link = '\n        <a href="/g/">Games</a>' if LIST_GAMES else ""
+    return f"""
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Pionachi. Little pieces. Big possibilities.</span>
-      <nav aria-label="Footer">
-        <a href="/g/">Games</a>
+      <nav aria-label="Footer">{games_link}
         <a href="/privacy/">Privacy policy</a>
         <a href="mailto:support@pionachi.com">support@pionachi.com</a>
       </nav>
@@ -274,6 +279,7 @@ FOOTER = """
 </body>
 </html>
 """
+
 
 STORES = [
     ("android", "Get it on Google Play", "Coming soon on Google Play", "Google Play"),
@@ -305,10 +311,13 @@ def render_game_page(game: Game, assets: dict) -> str:
         )
         shots = f"""
     <section class="shots" aria-label="Screenshots">
-      <div class="shot-strip">
+      <div class="shot-strip" tabindex="0">
 {imgs}
       </div>
+      <button class="shot-nav shot-prev" type="button" aria-label="Previous screenshots" hidden>←</button>
+      <button class="shot-nav shot-next" type="button" aria-label="Next screenshots" hidden>→</button>
     </section>
+    <script src="/assets/shots.js" defer></script>
 """
     about = ""
     if game.full:
@@ -322,7 +331,7 @@ def render_game_page(game: Game, assets: dict) -> str:
                  a.get("og"), redirect_script(links))
     return head + f"""
   <main id="main" class="wrap">
-    <a class="back-link" href="/g/">← All games</a>
+    {'<a class="back-link" href="/g/">← All games</a>' if LIST_GAMES else '<a class="back-link" href="/">← Home</a>'}
     <section class="game-hero">
       {_icon_html(game, a.get("icon"), "game-icon", 128)}
       <div>
@@ -334,7 +343,7 @@ def render_game_page(game: Game, assets: dict) -> str:
       </div>
     </section>
 {shots}{about}  </main>
-""" + FOOTER
+""" + _footer()
 
 
 def _sort_key(game: Game):
@@ -369,7 +378,25 @@ def render_list_page(games: list[Game], assets: dict) -> str:
 {chr(10).join(cards)}
     </ul>
   </main>
-""" + FOOTER
+""" + _footer()
+
+
+UNLISTED_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>location.replace("/");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pionachi</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=/">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <p><a href="/">Pionachi home</a></p>
+</body>
+</html>
+"""
 
 
 # ---------------------------------------------------------------- build
@@ -412,7 +439,7 @@ def _write(path: Path, text: str) -> None:
 
 
 def update_sitemap(path: Path, games: list[Game]) -> None:
-    urls = ["/g/"] + [f"/g/{g.slug}/" for g in sorted(games, key=_sort_key) if not g.hidden]
+    urls = (["/g/"] if LIST_GAMES else []) + [f"/g/{g.slug}/" for g in sorted(games, key=_sort_key) if not g.hidden]
     region = "<!-- games:start -->\n" + "".join(
         f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "  <!-- games:end -->"
     text = path.read_text(encoding="utf-8") if path.is_file() else (
@@ -457,7 +484,7 @@ def build(entries: list[dict], games_root: Path, out_root: Path) -> list[str]:
                 need = "Android package" if platform == "android" else "APP_STORE_ID in keys/game.env"
                 report.append(f"{game.slug}: marked live on {platform} but has no {need}; showing 'Coming soon'")
 
-    _write(g_root / "index.html", render_list_page(games, assets))
+    _write(g_root / "index.html", render_list_page(games, assets) if LIST_GAMES else UNLISTED_PAGE)
     update_sitemap(out_root / "sitemap.xml", games)
     for d in g_root.iterdir():  # only after every page is written
         if d.is_dir() and d.name not in slugs:

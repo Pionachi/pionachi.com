@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import build_games as bg
@@ -271,6 +272,27 @@ class GamePage(unittest.TestCase):
         self.assertIn('href="https://pionachi.com/g/stacktwist/"', html)  # canonical
 
 
+class GamesListing(unittest.TestCase):
+    SHOTS = {"stacktwist": {"icon": None, "og": None, "shots": ["/g/stacktwist/shot-1.webp"]}}
+
+    def test_unlisted_pages_have_no_games_links(self):
+        with mock.patch.object(bg, "LIST_GAMES", False):
+            html = bg.render_game_page(make_game(), self.SHOTS)
+        self.assertNotIn('href="/g/"', html)
+        self.assertIn('<a class="back-link" href="/">', html)
+
+    def test_listed_pages_link_the_games_list(self):
+        with mock.patch.object(bg, "LIST_GAMES", True):
+            html = bg.render_game_page(make_game(), self.SHOTS)
+        self.assertEqual(html.count('href="/g/"'), 3)  # menu, back link, footer
+
+    def test_screenshot_strip_has_slider_controls(self):
+        html = bg.render_game_page(make_game(), self.SHOTS)
+        self.assertIn('class="shot-nav shot-prev"', html)
+        self.assertIn('class="shot-nav shot-next"', html)
+        self.assertIn('src="/assets/shots.js"', html)
+
+
 class ListPage(unittest.TestCase):
     def test_list_orders_live_first_then_title_and_skips_hidden(self):
         games = [
@@ -363,7 +385,10 @@ class Build(unittest.TestCase):
         bg.build(self.entries, self.games, self.out)
         sm = (self.out / "sitemap.xml").read_text()
         self.assertIn("<loc>https://pionachi.com/</loc><lastmod>2026-11-02</lastmod>", sm)
-        self.assertIn("<loc>https://pionachi.com/g/</loc>", sm)
+        if bg.LIST_GAMES:
+            self.assertIn("<loc>https://pionachi.com/g/</loc>", sm)
+        else:
+            self.assertNotIn("<loc>https://pionachi.com/g/</loc>", sm)
         self.assertIn("<loc>https://pionachi.com/g/stacktwist/</loc>", sm)
         self.assertNotIn("/g/old/", sm)
         self.assertEqual(sm.count("<!-- games:start -->"), 1)
