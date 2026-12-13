@@ -255,7 +255,7 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header wrap">
-    <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo.svg" width="38" height="38" alt=""><span>pionachi<span class="brand-dot">.</span></span></a>
+    <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo-lockup.svg" width="182" height="40" alt=""></a>
     <nav aria-label="Main">{games_link}
       <a href="/privacy/">Privacy</a>
       <a class="nav-contact" href="mailto:support@pionachi.com">Say hello ↗</a>
