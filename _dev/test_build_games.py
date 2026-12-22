@@ -137,7 +137,7 @@ class LoadGame(unittest.TestCase):
 class GamesJson(unittest.TestCase):
     def test_every_listed_game_loads(self):
         here = Path(__file__).parent
-        games_root = here.parent.parent
+        games_root = here.resolve().parents[2] / "Games"
         if not (games_root / "STORE_TEXT.md").exists():
             self.skipTest("game folders not available")
         entries = bg.load_entries(here / "games.json")

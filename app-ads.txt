@@ -1,1 +1,3 @@
+# app-ads.txt for pionachi.com, per the IAB Tech Lab app-ads.txt spec
 google.com, pub-2737182306663991, DIRECT, f08c47fec0942fa0
+OWNERDOMAIN=pionachi.com

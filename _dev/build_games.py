@@ -495,8 +495,8 @@ def build(entries: list[dict], games_root: Path, out_root: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--games-root", type=Path, default=here.parent.parent,
-                    help="folder that holds the game projects (default: two levels up)")
+    ap.add_argument("--games-root", type=Path, default=here.parents[2] / "Games",
+                    help="folder that holds the game projects (default: Games alongside Pionachi)")
     args = ap.parse_args(argv)
     entries = load_entries(here / "games.json")
     try:
