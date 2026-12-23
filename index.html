@@ -19,6 +19,9 @@
   <script defer src="assets/trail.js"></script>
   <script defer src="assets/play.js"></script>
   <script defer src="assets/studio.js"></script>
+  <link rel="stylesheet" href="assets/arcade.css">
+  <script defer src="assets/minis.js"></script>
+  <script defer src="assets/arcade.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -87,6 +90,10 @@
         <button type="button" class="piece ring" aria-label="Bounce the green ring"></button>
         <button type="button" class="piece plus" aria-label="Bounce the coral plus"></button>
         <button type="button" class="piece block" aria-label="Bounce the purple block"></button>
+        <button class="dress" hidden aria-label="Dress up the snail" title="Dress up the snail">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4 3l-1 2 10 6v2H2v-2l10-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          Dress up
+        </button>
         <div class="toy-message" role="status"></div>
         <div class="glints" aria-hidden="true"></div>
         <button type="button" class="snail" aria-label="Make the Pionachi snail jump">
@@ -106,6 +113,7 @@
               </clipPath>
             </defs>
             <image href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
+            <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
             <use href="#eye" transform="translate(731 415)"/>
             <use href="#eye" transform="translate(872 407) scale(.76 .84)"/>
           </svg>

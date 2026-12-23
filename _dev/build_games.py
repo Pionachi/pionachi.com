@@ -229,8 +229,20 @@ def description_html(text: str) -> str:
     return "\n".join(out)
 
 
+ARCADE_GAMES = {
+    "firstflight", "drifter", "foldport", "cast", "wobbleriders",
+    "snowpark", "vaultbreaker", "colorville", "paperflock",
+}
+
+
 def _head(title: str, description: str, path: str, og_image: str | None, script: str = "") -> str:
     url = SITE + path
+    arcade = ""
+    if path == "/g/" or path.rstrip("/").split("/")[-1] in ARCADE_GAMES:
+        arcade = """
+  <link rel="stylesheet" href="/assets/arcade.css">
+  <script defer src="/assets/minis.js"></script>
+  <script defer src="/assets/arcade.js"></script>"""
     og = ""
     if og_image:
         og = (f'\n  <meta property="og:image" content="{esc(SITE + og_image)}">'
@@ -253,7 +265,7 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
   <meta property="og:url" content="{esc(url)}">{og}
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
-  <script defer src="/assets/site.js"></script>
+  <script defer src="/assets/site.js"></script>{arcade}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

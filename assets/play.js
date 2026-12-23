@@ -36,6 +36,7 @@
     });
   }
 
+  document.addEventListener("arcade-note", event => chime(...event.detail));
   const hunt = $("#hunt");
   const puzzle = $("#puzzle");
   const collection = $("#collection");
