@@ -95,6 +95,81 @@
     star.animate([{opacity: 1}, {opacity: 0, transform: "translate(-24px,12px) scale(.2) rotate(60deg)"}],
       {duration: 640, easing: "ease-out"}).onfinish = () => star.remove();
   }
+  const pupil = $(".pupil");
+  const pieces = [...scene.querySelectorAll(".piece")];
+  const played = new Set();
+  const message = $(".toy-message");
+  let messageTimer;
+  function say(text) {
+    clearTimeout(messageTimer);
+    message.textContent = text;
+    messageTimer = setTimeout(() => message.textContent = "", 2600);
+  }
+  function launchFlock() {
+    if (reduced.matches) return;
+    const flock = document.createElement("div");
+    flock.className = "flock";
+    flock.setAttribute("aria-hidden", "true");
+    scene.append(flock);
+    for (let i = 0; i < 6; i++) {
+      const bird = document.createElement("span");
+      bird.style.backgroundPosition = (i % 3) * 50 + "% " + Math.floor(i / 3) * 100 + "%";
+      flock.append(bird);
+      const y = 15 + (i % 3) * 15;
+      const flight = bird.animate([
+        {left: "15%", top: "68%", scale: ".2", opacity: 0, rotate: "-20deg"},
+        {left: "28%", top: y + "%", scale: "1", opacity: 1, rotate: "-12deg", offset: .34},
+        {left: "68%", top: y + 16 + "%", scale: "1.15", opacity: 1, rotate: "12deg", offset: .7},
+        {left: "103%", top: "0%", scale: ".7", opacity: 0, rotate: "-12deg"}
+      ], {delay: i * 190, duration: 1750, easing: "ease-in-out", fill: "both"});
+      if (i === 5) flight.onfinish = () => flock.remove();
+    }
+  }
+  pieces.forEach((toy, i) => {
+    let held, flight;
+    toy.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || reduced.matches) return;
+      flight?.cancel();
+      held = {x: event.clientX, y: event.clientY};
+      toy.setPointerCapture(event.pointerId);
+    };
+    toy.onpointermove = event => {
+      if (!held || !event.isPrimary) return;
+      const limit = scene.clientWidth * .24;
+      const clamp = value => Math.max(-limit, Math.min(limit, value));
+      toy.style.translate = clamp(event.clientX - held.x) + "px " + clamp(event.clientY - held.y) + "px";
+    };
+    toy.onpointercancel = () => {
+      held = null;
+      toy.style.translate = "";
+    };
+    toy.onpointerup = () => { held = null; };
+    toy.onclick = () => {
+      const origin = toy.style.translate || "0px 0px";
+      toy.style.translate = "";
+      if (!reduced.matches) {
+        flight?.cancel();
+        flight = toy.animate([
+          {translate: origin, scale: "1", rotate: "0deg"},
+          {translate: "0 -60%", scale: "1.22", rotate: "215deg", offset: .46},
+          {translate: "0 9%", scale: ".91", rotate: "365deg", offset: .79},
+          {translate: "0 0", scale: "1", rotate: "360deg"}
+        ], {duration: 680, easing: "ease-out"});
+      }
+      played.add(toy);
+      toy.classList.add("played");
+      chime([659, 523, 784][i]);
+      if (played.size === pieces.length) {
+        chime(784, 988, 1047);
+        played.clear();
+        pieces.forEach(piece => piece.classList.remove("played"));
+        say("A whole flock!");
+        launchFlock();
+      } else {
+        say(played.size === 1 ? "Find the other two toys!" : "One more toy!");
+      }
+    };
+  });
   const hero = $(".hero");
   hero.addEventListener("pointermove", event => {
     if (reduced.matches || event.pointerType !== "mouse") return;
@@ -103,15 +178,24 @@
     const x = offset((event.clientX - bounds.left) / bounds.width);
     const y = offset((event.clientY - bounds.top) / bounds.height);
     snail.style.translate = x + "% " + y + "%";
+    const dx = event.clientX - bounds.left - bounds.width * .73;
+    const dy = event.clientY - bounds.top - bounds.height * .44;
+    const reach = 11 / Math.max(50, Math.hypot(dx, dy));
+    pupil.style.translate = dx * reach + "px " + dy * reach + "px";
     if (event.timeStamp - lastSpark > 105) {
       spark(18 + x * .76, 76 + y * .9);
       lastSpark = event.timeStamp;
     }
   });
-  hero.onpointerleave = () => snail.style.translate = "";
+  hero.onpointerleave = () => {
+    snail.style.translate = "";
+    pupil.style.translate = "";
+  };
   snail.addEventListener("click", () => {
     if (found.has("snail")) chime(440, 660);
     collect("snail");
+    if (!played.size) say("Tap my three toys!");
+    else say(played.size === 1 ? "Two toys left!" : "One toy left!");
     if (!reduced.matches) {
       for (let i = 0; i < 6; i++) spark(14 + i * 4, 74 - Math.sin(i * .65) * 19);
     }
@@ -131,17 +215,17 @@
 
   const groups = [
     [
-      ['fledge','Fledge','Place a gust of wind to carry Pip past the rocks and into the nest.','#ceefdc',["https://play.google.com/store/apps/details?id=com.pionachi.fledge"]],
-      ['colorville','Colorville','Mix a shade of paint to match a customer’s order, then brush it onto their toy.','#ffe1c9',["https://play.google.com/store/apps/details?id=com.pionachi.colorville"]],
-      ['paperflock','Paper Flock','Find the folded bird that can fly away first. Free the others one by one.','#f6ddea',["https://play.google.com/store/apps/details?id=com.pionachi.paperflock"]]
+      ['fledge','Fledge','Place a gust of wind to carry Pip past the rocks and into the nest.','#ceefdc',["https://play.google.com/store/apps/details?id=com.pionachi.fledge"], 6],
+      ['colorville','Colorville','Mix a shade of paint to match a customer’s order, then brush it onto their toy.','#ffe1c9',["https://play.google.com/store/apps/details?id=com.pionachi.colorville"], 6],
+      ['paperflock','Paper Flock','Find the folded bird that can fly away first. Free the others one by one.','#f6ddea',["https://play.google.com/store/apps/details?id=com.pionachi.paperflock"], 6]
     ],[
-      ['foldport','Foldport','Fold the streets of a cardboard city to bring the post robot to the right mailbox.','#ffd8be',["https://play.google.com/store/apps/details?id=com.pionachi.foldport"]],
-      ['twistack','Twistack','Turn the rings to drop each ball into its matching jar before the tray fills up.','#e5ddff',["https://play.google.com/store/apps/details?id=com.pionachi.twistack"]],
-      ['vaultbreaker','Vault Breaker','Listen for the click as you turn the dial. Can you find the combination?','#f9dca2',["https://play.google.com/store/apps/details?id=com.pionachi.vaultbreaker", "https://apps.apple.com/app/id6836864818"]]
+      ['foldport','Foldport','Fold the streets of a cardboard city to bring the post robot to the right mailbox.','#ffd8be',["https://play.google.com/store/apps/details?id=com.pionachi.foldport"], 8],
+      ['twistack','Twistack','Turn the rings to drop each ball into its matching jar before the tray fills up.','#e5ddff',["https://play.google.com/store/apps/details?id=com.pionachi.twistack"], 8],
+      ['vaultbreaker','Vault Breaker','Listen for the click as you turn the dial. Can you find the combination?','#f9dca2',["https://play.google.com/store/apps/details?id=com.pionachi.vaultbreaker", "https://apps.apple.com/app/id6836864818"], 8]
     ],[
-      ['firstflight','First Flight','Flap over rooftops and dive under balloons on a baby bird’s first flight.','#cfeaff',["https://play.google.com/store/apps/details?id=com.pionachi.firstflight", "https://apps.apple.com/app/id6834816388"]],
-      ['snowpark','Snow Park','Carve around the other sleds and time your jumps to take the lead.','#d2eef3',["https://play.google.com/store/apps/details?id=com.pionachi.snowpark"]],
-      ['wobbleriders','Wobble Riders','Keep a patched-up bike on the track long enough to launch it over the sea.','#c2efe6',["https://play.google.com/store/apps/details?id=com.pionachi.wobbleriders"]]
+      ['firstflight','First Flight','Pull back the slingshot, then flap and glide through a market full of balloons.','#cfeaff',["https://play.google.com/store/apps/details?id=com.pionachi.firstflight", "https://apps.apple.com/app/id6834816388"], 5],
+      ['snowpark','Snow Park','Carve around the other sleds and time your jumps to take the lead.','#d2eef3',["https://play.google.com/store/apps/details?id=com.pionachi.snowpark"], 6],
+      ['wobbleriders','Wobble Riders','Keep a patched-up bike on the track long enough to launch it over the sea.','#c2efe6',["https://play.google.com/store/apps/details?id=com.pionachi.wobbleriders"], 6]
     ]
   ];
   const paces = [...document.querySelectorAll(".paces button")];
@@ -149,7 +233,7 @@
   const shot = $("#shot");
   const viewer = $("#viewer");
   const largeShot = $("#viewer img");
-  const frames = [2, 3, 1];
+  let frames;
   let pace, selected, frame;
 
   function showShot(index) {
@@ -159,6 +243,10 @@
     shot.alt = name + " screenshot " + (frame + 1);
     $(".media .nav span").textContent = (frame + 1) + " / " + frames.length;
     if (viewer.open) syncViewer();
+    if (!reduced.matches) {
+      const image = viewer.open ? largeShot : shot;
+      image.animate([{opacity: .6, scale: ".96"}, {opacity: 1, scale: "1"}], 220);
+    }
   }
 
   function syncViewer() {
@@ -183,7 +271,12 @@
     }
     selected = index;
     [...choices.children].forEach((b, i) => b.setAttribute("aria-pressed", i === index));
-    const [id, name, pitch, sky, links] = groups[group][index];
+    const [id, name, pitch, sky, links, total] = groups[group][index];
+    frames = Array.from({length: total}, (_, i) => i + 1);
+    if (!["firstflight", "vaultbreaker"].includes(id)) frames.push(frames.shift());
+    const preview = $(".watch-preview");
+    preview.dataset.game = id;
+    preview.hidden = !document.querySelector(`.postcard[data-game="${id}"]`);
     const title = document.createElement("a");
     title.href = `/g/${id}/?stay`;
     title.textContent = name;
@@ -197,6 +290,9 @@
       return link;
     }));
     showShot(0);
+    if (!reduced.matches) {
+      $(".info [aria-live]").animate([{translate: "0 6px", opacity: .55}, {translate: "0 0", opacity: 1}], 230);
+    }
     chime(440 + 55 * index);
   }
 

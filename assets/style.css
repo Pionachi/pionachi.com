@@ -78,13 +78,13 @@ body:has(.hero) { overflow-x: clip; }
 .snail svg { width: 100%; filter: drop-shadow(0 10px 6px #a65b151a); transform: rotate(-5deg); transition: transform .35s; }
 .scene::before { content: ""; position: absolute; left: 20%; bottom: 6%; width: 60%; height: 7%; background: radial-gradient(ellipse, #a66b2d4a, transparent 68%); filter: blur(5px); }
 @media (hover: hover) { .snail:hover svg { transform: rotate(-9deg) translateY(-2%); } }
-.piece { position: absolute; display: block; animation: bob 5s ease-in-out infinite; }
-.ring { width: 14%; aspect-ratio: 1; right: 4%; top: 4%; transform: rotate(30deg) scaleX(.8); border-radius: 50%; background: radial-gradient(circle, transparent 32%, #158e83 34%, #42c2af 44%, #96edcf 60%, #2baf97 71%); filter: drop-shadow(6px 6px 0 #239884) drop-shadow(4px 5px 6px #41786424); }
-.plus { top: 17%; left: 2%; width: 12%; aspect-ratio: 1; transform: rotate(-19deg); filter: drop-shadow(2px 5px 0 #df6245) drop-shadow(2px 5px 6px #a8483420); animation-delay: -2s; }
+.piece { position: absolute; display: block; transform: translateY(0) var(--tilt); animation: bob 5s ease-in-out infinite; }
+.ring { width: 14%; aspect-ratio: 1; right: 4%; top: 4%; --tilt: rotate(30deg) scaleX(.8); border-radius: 50%; background: radial-gradient(circle, transparent 32%, #158e83 34%, #42c2af 44%, #96edcf 60%, #2baf97 71%); filter: drop-shadow(6px 6px 0 #239884) drop-shadow(4px 5px 6px #41786424); }
+.plus { top: 17%; left: 2%; width: 12%; aspect-ratio: 1; --tilt: rotate(-19deg); filter: drop-shadow(2px 5px 0 #df6245) drop-shadow(2px 5px 6px #a8483420); animation-delay: -2s; }
 .plus::before, .plus::after { content: ""; position: absolute; inset: 0 33%; border-radius: 27% / 10%; background: linear-gradient(110deg,#ffb394,#ff8568 40%,#ff795c); }
 .plus::after { transform: rotate(90deg); background: linear-gradient(90deg,#ffaf91,#ff8669 42%,#ff7b5e); }
-.block { width: 10%; aspect-ratio: 1; bottom: 10%; right: 2%; border-radius: 24%; background: linear-gradient(125deg,#c7b3ff,#9e82ec 75%); transform: rotate(22deg); box-shadow: inset 2px 3px 4px #e0d2ff, 1px 3px #8768d2, 2px 7px #795aca, 4px 12px 12px #573c8d26; animation-delay: -3s; }
-@keyframes bob { 50% { translate: 0 -9px; } }
+.block { width: 10%; aspect-ratio: 1; bottom: 10%; right: 2%; border-radius: 24%; background: linear-gradient(125deg,#c7b3ff,#9e82ec 75%); --tilt: rotate(22deg); box-shadow: inset 2px 3px 4px #e0d2ff, 1px 3px #8768d2, 2px 7px #795aca, 4px 12px 12px #573c8d26; animation-delay: -3s; }
+@keyframes bob { 50% { transform: translateY(-9px) var(--tilt); } }
 #games { background: white; position: relative; padding: clamp(24px, 2.4vw, 42px) 0 64px; }
 .wave { width: 100%; height: clamp(36px, 4.5vw, 84px); position: absolute; bottom: calc(100% - 1px); color: white; }
 .shelf-header { display: flex; align-items: center; gap: 28px; }
@@ -102,11 +102,6 @@ body:has(.hero) { overflow-x: clip; }
 .shelf a { display: block; text-decoration: none; text-align: center; font: 600 clamp(18px,1.55vw,22px)/1.25 var(--display); border-radius: 18%; outline-offset: -2px; }
 .shelf img { width: 100%; border-radius: 22%; margin-bottom: 17px; transition: transform .22s; }
 .shelf a:hover img { transform: translateY(-7px) rotate(-2deg) scale(.98); }
-#studio { display: grid; grid-template-columns: .95fr 1fr; align-items: center; gap: 9%; padding-block: 110px; }
-#studio p { color: var(--muted); margin-bottom: 0; }
-.postcard { position: relative; transform: rotate(-5deg); padding: 12px; background: white; border-radius: 25px; box-shadow: 0 14px 34px #7049291a; }
-.postcard img { border-radius: 16px; }
-.postcard::before { content: ""; position: absolute; width: 30%; height: 15%; left: 35%; top: -7%; transform: rotate(9deg); background: #ffd477cb; }
 #contact { text-align: center; background: var(--ink); color: white; padding: 70px 0; }
 #contact .button { margin-top: 12px; background: var(--gold); color: var(--ink); }
 body:has(.hero) .site-footer { margin: 0; }
@@ -182,6 +177,17 @@ td { color: #42483f; }
 .shot-prev { left: 10px; }
 .shot-next { right: 10px; }
 .shot { max-width: none; max-height: 70vh; height: 480px; width: auto; flex: none; border-radius: 16px; border: 1px solid var(--line); background: var(--card); scroll-snap-align: start; }
+.shot-open { flex: none; scroll-snap-align: start; border-radius: 16px; cursor: zoom-in; }
+.shot-open .shot { scroll-snap-align: none; }
+.dragging .shot-open { cursor: grabbing; }
+body:has(.gallery[open]) { overflow: hidden; }
+.gallery { padding: 8px; background: #103b3d; color: white; border: none; border-radius: 22px; max-width: 96vw; max-height: 98dvh; }
+.gallery::backdrop { background: #0b383bbd; }
+.gallery img { height: auto; max-height: calc(96dvh - 70px); max-width: 90vw; border-radius: 16px; touch-action: pan-y pinch-zoom; -webkit-user-drag: none; user-select: none; }
+.gallery button { width: 44px; height: 44px; background: white; color: var(--ink); border-radius: 50%; font: 700 21px sans-serif; }
+.gallery > button { position: absolute; top: 12px; right: 12px; }
+.gallery div { display: flex; gap: 16px; margin-top: 8px; align-items: center; justify-content: center; }
+.gallery button:hover { background: var(--gold); }
 .game-about { max-width: 780px; margin-inline: auto; }
 .game-about h2 { margin-top: 36px; }
 
@@ -206,7 +212,6 @@ td { color: #42483f; }
   .hero h1 { font-size: 5.7vw; }
   .hero p { margin-block: 22px; padding-right: 18px; }
   .hero { padding-top: 36px; }
-  #studio { gap: 6%; }
 }
 @media (max-width: 740px) {
   .site-header:has(.menu-toggle:not([hidden])) { flex-wrap: nowrap; }
@@ -238,8 +243,6 @@ td { color: #42483f; }
   .controls { position: absolute; right: 5%; gap: 6px; top: 24px; }
   .controls button { width: 44px; height: 44px; }
   .all-games { order: 2; align-self: center; margin-top: 16px; }
-  #studio { grid-template-columns: 1fr; gap: 44px; padding-block: 72px; }
-  .postcard { width: 85%; margin-inline: auto; }
   .site-footer .wrap { justify-content: center; flex-direction: column-reverse; }
   .site-footer nav { justify-content: center; }
   .game-tools input { flex-basis: 100%; }

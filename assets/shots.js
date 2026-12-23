@@ -22,22 +22,87 @@ document.querySelectorAll(".shots").forEach(function (box) {
   strip.querySelectorAll("img").forEach(function (img) { img.addEventListener("load", update); });
   update();
 
+  var dragged = false;
   var drag = null;
   strip.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     drag = { x: e.clientX, left: strip.scrollLeft };
-    strip.setPointerCapture(e.pointerId);
-    strip.classList.add("dragging");
+    // Capture only once a drag starts, so a click still reaches the photo.
+    dragged = false;
   });
   strip.addEventListener("pointermove", function (e) {
-    if (drag) strip.scrollLeft = drag.left - (e.clientX - drag.x);
+    if (!drag) return;
+    if (!dragged && Math.abs(e.clientX - drag.x) > 5) {
+      dragged = true;
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add("dragging");
+    }
+    if (dragged) strip.scrollLeft = drag.left - (e.clientX - drag.x);
   });
   function end() {
     if (!drag) return;
     drag = null;
     strip.classList.remove("dragging");
   }
-  strip.addEventListener("pointerup", end);
+  window.addEventListener("pointerup", end);
   strip.addEventListener("pointercancel", end);
   strip.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+  if (!window.HTMLDialogElement) return;
+  const photos = [...strip.querySelectorAll(".shot")];
+  const viewer = document.createElement("dialog");
+  viewer.className = "gallery";
+  viewer.setAttribute("aria-label", "Game screenshots");
+  viewer.innerHTML = `
+    <button aria-label="Close screenshots">×</button>
+    <img alt="">
+    <div>
+      <button aria-label="Previous screenshot">←</button>
+      <span aria-live="polite"></span>
+      <button aria-label="Next screenshot">→</button>
+    </div>`;
+  box.append(viewer);
+  const [close, back, forward] = viewer.querySelectorAll("button");
+  const enlarged = viewer.querySelector("img");
+  let current = 0;
+
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    enlarged.src = photos[current].src;
+    enlarged.alt = photos[current].alt;
+    viewer.querySelector("span").textContent = (current + 1) + " / " + photos.length;
+    if (!calm.matches) enlarged.animate([{opacity: .5}, {opacity: 1}], 180);
+  }
+
+  photos.forEach((photo, index) => {
+    const open = document.createElement("button");
+    open.className = "shot-open";
+    open.setAttribute("aria-label", "Enlarge " + photo.alt);
+    open.setAttribute("aria-haspopup", "dialog");
+    photo.replaceWith(open);
+    open.append(photo);
+    open.onclick = e => {
+      if (dragged && e.detail && e.pointerType !== "touch") return;
+      show(index);
+      viewer.showModal();
+    };
+  });
+  close.onclick = () => viewer.close();
+  back.onclick = () => show(current - 1);
+  forward.onclick = () => show(current + 1);
+  back.hidden = forward.hidden = photos.length === 1;
+  viewer.onkeydown = event => {
+    if (event.key === "ArrowLeft") back.click();
+    if (event.key === "ArrowRight") forward.click();
+  };
+  let start;
+  enlarged.onpointerdown = e => {
+    start = e.clientX;
+    enlarged.setPointerCapture(e.pointerId);
+  };
+  enlarged.onpointerup = e => {
+    if (Math.abs(e.clientX - start) > 36) show(current + (e.clientX < start ? 1 : -1));
+    start = undefined;
+  };
+  update();
 });

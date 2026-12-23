@@ -27,6 +27,7 @@ PLAY_URL = "https://play.google.com/store/apps/details?id={}"
 APP_STORE_URL = "https://apps.apple.com/app/id{}"
 
 ICON_CANDIDATES = [
+    "store/google-play/icon-512.png",
     "store/icon_512.png",
     "store/android/icon_512.png",
     "store/android/icon.png",
@@ -37,6 +38,7 @@ ICON_CANDIDATES = [
 
 # First pattern that matches anything wins.
 SCREENSHOT_GLOBS = [
+    "store/google-play/phone/[0-9]*.png",
     "store/screenshots/play/*.png",
     "store/android/[0-9]*.jpg",
     "store/screenshots/en/*.png",
@@ -45,6 +47,7 @@ SCREENSHOT_GLOBS = [
 ]
 
 FEATURE_CANDIDATES = [
+    "store/google-play/feature-graphic.png",
     "store/feature_graphic_1024x500.png",
     "store/android/feature_graphic.jpg",
     "store/cover_wide.jpg",

@@ -108,6 +108,20 @@ class LoadGame(unittest.TestCase):
         (d / "store" / "android" / "icon.png").write_bytes(b"x")
         self.assertEqual(bg.find_icon(d), d / "store" / "android" / "icon.png")
 
+    def test_google_play_export_prefers_phone_over_tablet_and_old_assets(self):
+        folder = self.root / "ColorMixerAndPainter" / "store"
+        export = folder / "google-play"
+        for file in ["google-play/phone/02-treasure.png", "google-play/phone/01-dial.png",
+                     "google-play/tablet-10/01-dial.png", "google-play/feature-graphic.png",
+                     "google-play/icon-512.png", "screenshots/play/phone_01.png", "icon_512.png"]:
+            target = folder / file
+            target.parent.mkdir(exist_ok=True, parents=True)
+            target.touch()
+        game = bg.load_game({"folder": "ColorMixerAndPainter", "live": []}, self.root)
+        self.assertEqual(game.icon, export / "icon-512.png")
+        self.assertEqual(game.feature, export / "feature-graphic.png")
+        self.assertEqual([p.name for p in game.screenshots], ["01-dial.png", "02-treasure.png"])
+
     def test_screenshots_sorted_from_play_folder(self):
         shots = self.root / "ColorMixerAndPainter" / "store" / "screenshots" / "play"
         shots.mkdir(parents=True)
