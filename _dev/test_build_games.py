@@ -294,6 +294,19 @@ class GamesListing(unittest.TestCase):
 
 
 class ListPage(unittest.TestCase):
+    def test_catalog_filters_only_include_available_stores(self):
+        for game, platforms in [
+            (make_game(), "android ios"),
+            (make_game(app_store_id=None), "android"),
+            (make_game(live=set()), ""),
+        ]:
+            with self.subTest(platforms=platforms):
+                page = bg.render_list_page([game], {game.slug: NO_ASSETS})
+                self.assertIn(f'data-platforms="{platforms}"', page)
+                self.assertIn('src="/assets/site.js"', page)
+                self.assertIn('aria-label="Search games"', page)
+                self.assertIn('aria-label="Filter by platform"', page)
+
     def test_list_orders_live_first_then_title_and_skips_hidden(self):
         games = [
             make_game(slug="b", title="Bravo", live=set()),

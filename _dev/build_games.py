@@ -20,7 +20,7 @@ from pathlib import Path
 SITE = "https://pionachi.com"
 # False: no "Games" link in the menus and /g/ redirects home; each /g/<slug>/ page still opens by URL.
 # Set True to list the games again.
-LIST_GAMES = False
+LIST_GAMES = True
 PLATFORMS = {"android", "ios"}
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PLAY_URL = "https://play.google.com/store/apps/details?id={}"
@@ -233,7 +233,7 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
         og = (f'\n  <meta property="og:image" content="{esc(SITE + og_image)}">'
               '\n  <meta name="twitter:card" content="summary_large_image">')
     js = f"\n  <script>{script}</script>" if script else ""
-    current = ' aria-current="page"' if path == "/g/" else ""
+    current = ' aria-current="page"' if path.startswith("/g/") else ""
     games_link = f'\n      <a href="/g/"{current}>Games</a>' if LIST_GAMES else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -250,16 +250,19 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
   <meta property="og:url" content="{esc(url)}">{og}
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/site.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo-lockup.svg" width="182" height="40" alt=""></a>
-    <nav aria-label="Main">{games_link}
-      <a href="/privacy/">Privacy</a>
-      <a class="nav-contact" href="mailto:support@pionachi.com">Say hello ↗</a>
+    <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-nav" aria-expanded="false" hidden><span></span></button>
+    <nav id="main-nav" aria-label="Main">
+      <a href="/">Home</a>{games_link}
+      <a href="/#studio">Studio</a>
     </nav>
+    <a class="nav-contact" href="/#contact">Say hello <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </header>
 """
 
@@ -358,7 +361,8 @@ def render_list_page(games: list[Game], assets: dict) -> str:
         badges = [f'<span class="badge">{name}</span>' for key, _, _, name in STORES if links[key]]
         if not badges:
             badges = ['<span class="badge badge-soon">Coming soon</span>']
-        cards.append(f"""      <li>
+        platforms = " ".join(key for key in links if links[key])
+        cards.append(f"""      <li data-platforms="{platforms}">
         <a class="game-card" href="/g/{esc(g.slug)}/">
           {_icon_html(g, assets.get(g.slug, {}).get("icon"), "game-card-icon", 88)}
           <span class="game-card-title">{esc(g.title)}</span>
@@ -370,9 +374,17 @@ def render_list_page(games: list[Game], assets: dict) -> str:
     return head + f"""
   <main id="main" class="wrap">
     <section class="doc-intro games-intro">
-      <div class="eyebrow">Our games</div>
-      <h1>Little games<span class="coral">.</span></h1>
-      <p>Puzzle and casual games for your phone, made with care. Tap a game to see it in your app store.</p>
+      <h1>Our games<span class="coral">.</span></h1>
+      <div class="game-tools" hidden>
+        <input type="search" aria-label="Search games" placeholder="Search games" maxlength="80">
+        <select aria-label="Filter by platform">
+          <option value="">All platforms</option>
+          <option value="android">Android</option>
+          <option value="ios">iOS</option>
+        </select>
+        <button type="button" class="surprise">Surprise me</button>
+      </div>
+      <p role="status"></p>
     </section>
     <ul class="game-grid">
 {chr(10).join(cards)}

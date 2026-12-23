@@ -16,20 +16,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/site.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="Pionachi home"><img src="/assets/logo-lockup.svg" width="182" height="40" alt=""></a>
-    <nav aria-label="Main">
-      <a href="/privacy/">Privacy</a>
-      <a class="nav-contact" href="mailto:support@pionachi.com">Say hello ↗</a>
+    <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-nav" aria-expanded="false" hidden><span></span></button>
+    <nav id="main-nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/g/" aria-current="page">Games</a>
+      <a href="/#studio">Studio</a>
     </nav>
+    <a class="nav-contact" href="/#contact">Say hello <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </header>
 
   <main id="main" class="wrap">
-    <a class="back-link" href="/">← Home</a>
+    <a class="back-link" href="/g/">← All games</a>
     <section class="game-hero">
       <img class="game-icon" src="/g/lastcrateafloat/icon.webp" width="128" height="128" alt="">
       <div>
@@ -76,6 +80,7 @@
     <div class="wrap">
       <span>© 2026 Pionachi. Little pieces. Big possibilities.</span>
       <nav aria-label="Footer">
+        <a href="/g/">Games</a>
         <a href="/privacy/">Privacy policy</a>
         <a href="mailto:support@pionachi.com">support@pionachi.com</a>
       </nav>
