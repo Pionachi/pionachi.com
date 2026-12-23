@@ -1,4 +1,55 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// The workshop and the header operate the same lights for this tab.
+function setupLights() {
+  const contact = document.querySelector(".site-header .nav-contact");
+  if (!contact) return;
+  let buttons = document.querySelector(".extras");
+  if (!buttons) {
+    buttons = document.createElement("div");
+    buttons.className = "header-actions";
+    contact.replaceWith(buttons);
+    buttons.append(contact);
+  }
+  const lamp = document.createElement("button");
+  lamp.className = "lamp";
+  lamp.setAttribute("aria-label", "Night mode");
+  lamp.innerHTML = `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+    <g class="moon">
+      <path d="M10 3a9.5 9.5 0 1 0 11 12A8 8 0 0 1 10 3Z" fill="#ffcb57" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M17 1q.4 4 4 4-3.6.2-4 4-.4-3.8-4-4 3.6 0 4-4M22 7l.7 2 1.3.5-1.3.5-.7 2-.6-2-1.4-.5 1.4-.5Z" fill="currentColor"/>
+    </g>
+    <g class="sun" fill="#ffce66" stroke="#ffce66" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20"/>
+    </g></svg>`;
+  buttons.prepend(lamp);
+  const workshop = document.querySelector(".lights");
+  const theme = document.querySelector("meta[name=theme-color]");
+  const daylight = theme?.content;
+  const root = document.documentElement;
+  function set(night, source) {
+    root.classList.toggle("night", night);
+    lamp.setAttribute("aria-pressed", String(night));
+    lamp.title = night ? "Bring back the sunshine" : "Turn out the lights";
+    if (theme) theme.content = night ? "#11233b" : daylight;
+    if (workshop) {
+      workshop.replaceChildren(lamp.firstChild.cloneNode(true), night ? "Wake the crew" : "Lights out");
+    }
+    if (source) {
+      try { sessionStorage.setItem("pionachi-night", String(night)); } catch { /* Page only */ }
+    }
+    document.dispatchEvent(new CustomEvent("studio-light", {detail:{night,source}}));
+  }
+  function restore() {
+    try { set(sessionStorage.getItem("pionachi-night") === "true"); }
+    catch { set(false); }
+  }
+  restore();
+  window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
+  lamp.onclick = () => set(!root.classList.contains("night"), "header");
+  if (workshop) workshop.onclick = () => set(!root.classList.contains("night"), "workshop");
+}
+setupLights();
+
 const menu = document.querySelector(".menu-toggle");
 if (menu) {
   menu.hidden = false;

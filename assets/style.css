@@ -278,3 +278,75 @@ body:has(.gallery[open]) { overflow: hidden; }
   #games { padding-top: 22px; }
   .shelf { padding-top: 24px; }
 }
+
+/* The lighting choice follows the visitor through the catalog in the same tab. */
+.header-actions { display: flex; align-items: center; justify-self: end; gap: 10px; }
+.lamp { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.lamp:hover { background: #ffc45633; }
+.lamp svg { transition: rotate .3s; }
+.lamp:hover svg { rotate: -18deg; }
+html:not(.night) .sun, .night .moon { display: none; }
+.night {
+  color-scheme: dark;
+  --ink: #f7f6e7;
+  --paper: #11233b;
+  --muted: #bed4e1;
+  --card: #1a3350;
+  --line: #375875;
+  --mint: #235362;
+  --lavender: #484268;
+  --coral: #ff9f81;
+  --coral-ink: #ffbd96;
+}
+.night body {
+  background: radial-gradient(ellipse 85% 590px at 78% 4%, #284967, transparent),var(--paper);
+}
+.night .brand img { filter: brightness(0) invert(98%) sepia(12%); }
+.night .nav-contact, .night .surprise, .night .store-button { color: #123440; background: #89e6d6; }
+.night .menu-toggle + #main-nav, .night .game-tools :is(input,select), .night .skip-link:focus {
+  background-color: var(--card);
+}
+.night .doc :is(p,li), .night td { color: var(--muted); }
+.night .doc a:hover { color: var(--gold); }
+.night th { background-color: var(--mint); }
+.night :is(.shot-nav, .gallery button) { color: #164f50; }
+.night .game-icon-letter { background-color: var(--lavender); }
+.night .shot-nav:hover { background: var(--gold); }
+.night .game-card, .night .game-tools :is(input,select), .night .controls button { border-color: var(--line); }
+@media (min-width:741px) {
+  .night .menu-toggle + #main-nav { background-color: transparent; }
+}
+@media (max-width: 980px) {
+  .site-header:has(.header-actions) { grid-template-columns: auto 1fr auto; }
+  .site-header:has(.header-actions) nav { justify-self: center; }
+}
+@media (max-width: 430px) {
+  .header-actions { gap: 1px; }
+  .header-actions .nav-contact { padding-inline: 12px; }
+  .header-actions .nav-contact svg { display: none; }
+  .site-header:has(.header-actions) { gap: 5px; }
+  .site-header:has(.header-actions) .brand img { width: clamp(94px,32vw,140px); }
+}
+
+/* Catalog covers */
+.game-grid li { --wash: #adebdb; }
+.game-grid li:nth-child(5n+2) { --wash: #c7c0ff; }
+.game-grid li:nth-child(5n+3) { --wash: #ffd2b4; }
+.game-grid li:nth-child(5n+4) { --wash: #abe2ff; }
+.game-grid li:nth-child(5n+5) { --wash: #ffe397; }
+.game-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(156deg, color-mix(in srgb,var(--wash) 42%,var(--card)),var(--card) 62%);
+}
+.night .game-card { background: linear-gradient(156deg, color-mix(in srgb,var(--wash) 15%,var(--card)), var(--card) 70%); }
+.game-card::before {
+  position: absolute; right: 8%; top: 8%; color: var(--ink); opacity: .6;
+  content: "↗"; font: 800 21px/1 sans-serif; z-index: -1;
+}
+.game-card-icon { box-shadow: 0 7px 12px #06333716; transition: transform .28s cubic-bezier(.3,1.6,.6,1); }
+.game-card:is(:hover,:focus-visible) .game-card-icon { transform: rotate(-7deg) scale(1.08); }
+.game-grid li:nth-child(even) .game-card:is(:hover,:focus-visible) .game-card-icon { transform: rotate(7deg) scale(1.08); }
+.night input::placeholder { color: var(--muted); }
+@media (max-width: 740px) {
+  .game-card::before { font-size: 17px; top: 12px; }
+}

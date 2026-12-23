@@ -37,6 +37,25 @@
   }
 
   document.addEventListener("toy-note", event => chime(...event.detail));
+  // The covers play a little tune when sound is on.
+  const melody = [392, 440, 523, 659, 587, 523, 440, 392, 330, 392];
+  const shelf = $(".shelf");
+  function playCover(index) {
+    chime(melody[index % melody.length]);
+  }
+  shelf.querySelectorAll("a").forEach((cover, index) => {
+    cover.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") playCover(index);
+    });
+    cover.addEventListener("focus", () => {
+      if (cover.matches(":focus-visible")) playCover(index);
+    });
+  });
+  shelf.addEventListener("scrollend", () => {
+    const [first, second] = shelf.children;
+    const step = second.offsetLeft - first.offsetLeft;
+    if (step > 0 && !shelf.matches(":focus-within")) playCover(Math.round(Math.abs(shelf.scrollLeft) / step));
+  });
   document.querySelectorAll("dialog").forEach(dialog => {
     dialog.querySelector(".close").onclick = () => dialog.close();
   });
@@ -53,6 +72,27 @@
       {duration: 640, easing: "ease-out"}).onfinish = () => star.remove();
   }
   const pupil = $(".pupil");
+  const quip = $(".quip");
+  let quiet;
+  let line = 0;
+  const lines = ["I’m on a roll!", "Zero to sixty in a week.", "My other ride is a leaf.", "I brake for lettuce.", "That’s my house on my back."];
+  function say(words) {
+    clearTimeout(quiet);
+    quip.textContent = words;
+    if (!reduced.matches) quip.animate([
+      { opacity: 0, scale: ".75", rotate: "-6deg" },
+      { opacity: 1, scale: "1.06", offset: .68 },
+      { opacity: 1, scale: "1" }
+    ], 260);
+    quiet = setTimeout(() => quip.textContent = "", 2800);
+  }
+  document.addEventListener("studio-light", event => {
+    if (!event.detail.source) return;
+    if (event.detail.source === "header") {
+      say(event.detail.night ? "Five more minutes…" : "Where’s my coffee?");
+    }
+    chime(...(event.detail.night ? [659, 523, 392] : [392, 523, 659]));
+  });
   const accessories = [
     "",
     '<path fill="#188666" d="M-8 8 Q-18-83 89-104Q60-76 8 9Z"/><path fill="#84ce51" d="M0-22Q-105-6-115-110Q-18-123 0-22M6-39Q31-160 133-127Q118-43 6-39"/>',
@@ -60,6 +100,7 @@
     '<path fill="#8966e5" d="M-96 6L-28-176 92 6Q0 42-96 6Z"/><path d="M-68-43L38-74M-42-105L4-121" stroke="#ffc337" stroke-width="23"/><circle fill="#ff7d69" cx="-28" cy="-176" r="30"/>',
     '<path fill="#ffcb32" stroke="#dc8320" stroke-width="9" d="M-96 15L-126-110-53-67 0-150 53-67 126-110 96 15Q0 39-96 15Z"/><path fill="#e55656" d="M0-80L25-45 0-10-25-45Z"/>',
   ];
+  const replies = ["Back to basics.", "I’m growing on you.", "Black tie optional.", "Did someone say cake?", "Your Slowness."];
   let outfit = 0;
   function dress(n) {
     outfit = n;
@@ -73,6 +114,7 @@
   $(".dress").hidden = false;
   $(".dress").onclick = () => {
     dress((outfit + 1) % accessories.length);
+    say(replies[outfit]);
     chime(523, 659 + outfit * 55);
   };
 
@@ -98,6 +140,9 @@
     pupil.style.translate = "";
   };
   snail.addEventListener("click", () => {
+    say(document.documentElement.classList.contains("night") && line % 2 === 0
+      ? "I was dreaming of salad." : lines[line % lines.length]);
+    line++;
     chime(440, 660);
     if (!reduced.matches) {
       for (let i = 0; i < 6; i++) spark(14 + i * 4, 74 - Math.sin(i * .65) * 19);
@@ -119,16 +164,16 @@
   const groups = [
     [
       ['fledge','Fledge','Place a gust of wind to carry Pip past the rocks and into the nest.','#ceefdc',["https://play.google.com/store/apps/details?id=com.pionachi.fledge"], 6],
-      ['colorville','Colorville','Mix a shade of paint to match a customer’s order, then brush it onto their toy.','#ffe1c9',["https://play.google.com/store/apps/details?id=com.pionachi.colorville"], 6],
+      ['colorville','Colorville','Mix the perfect shade for each toy. Yes, there are that many kinds of pink.','#ffe1c9',["https://play.google.com/store/apps/details?id=com.pionachi.colorville"], 6],
       ['paperflock','Paper Flock','Find the folded bird that can fly away first. Free the others one by one.','#f6ddea',["https://play.google.com/store/apps/details?id=com.pionachi.paperflock"], 6]
     ],[
-      ['foldport','Foldport','Fold the streets of a cardboard city to bring the post robot to the right mailbox.','#ffd8be',["https://play.google.com/store/apps/details?id=com.pionachi.foldport"], 8],
+      ['foldport','Foldport','The mailbox is three streets away. Fold the city in half and it’s next door.','#ffd8be',["https://play.google.com/store/apps/details?id=com.pionachi.foldport"], 8],
       ['twistack','Twistack','Turn the rings to drop each ball into its matching jar before the tray fills up.','#e5ddff',["https://play.google.com/store/apps/details?id=com.pionachi.twistack"], 8],
-      ['vaultbreaker','Vault Breaker','Listen for the click as you turn the dial. Can you find the combination?','#f9dca2',["https://play.google.com/store/apps/details?id=com.pionachi.vaultbreaker", "https://apps.apple.com/app/id6836864818"], 8]
+      ['vaultbreaker','Vault Breaker','Turn the dial and listen for the click. Try to look innocent.','#f9dca2',["https://play.google.com/store/apps/details?id=com.pionachi.vaultbreaker", "https://apps.apple.com/app/id6836864818"], 8]
     ],[
-      ['firstflight','First Flight','Pull back the slingshot, then flap and glide through a market full of balloons.','#cfeaff',["https://play.google.com/store/apps/details?id=com.pionachi.firstflight", "https://apps.apple.com/app/id6834816388"], 5],
-      ['snowpark','Snow Park','Carve around the other sleds and time your jumps to take the lead.','#d2eef3',["https://play.google.com/store/apps/details?id=com.pionachi.snowpark"], 6],
-      ['wobbleriders','Wobble Riders','Keep a patched-up bike on the track long enough to launch it over the sea.','#c2efe6',["https://play.google.com/store/apps/details?id=com.pionachi.wobbleriders"], 6]
+      ['firstflight','First Flight','First day of flying school. Someone brought a slingshot. Flap and glide through the market.','#cfeaff',["https://play.google.com/store/apps/details?id=com.pionachi.firstflight", "https://apps.apple.com/app/id6834816388"], 5],
+      ['snowpark','Snow Park','Carve past five sleds, nail the jump and try to keep your scarf.','#d2eef3',["https://play.google.com/store/apps/details?id=com.pionachi.snowpark"], 6],
+      ['wobbleriders','Wobble Riders','One wheel wobbles. The other one’s optimistic. Patch up your bike and jump the sea.','#c2efe6',["https://play.google.com/store/apps/details?id=com.pionachi.wobbleriders"], 6]
     ]
   ];
   const paces = [...document.querySelectorAll(".paces button")];
@@ -185,6 +230,7 @@
     title.textContent = name;
     $(".info h3").replaceChildren(title);
     $(".info p").textContent = pitch;
+    $("#finder .wrap").style.setProperty("--pace-tint", sky);
     $(".media").style.setProperty("--sky", sky);
     $(".stores").replaceChildren(...links.map(url => {
       const link = document.createElement("a");
@@ -225,6 +271,9 @@
     });
   }
   $("#surprise").onclick = () => {
+    if (!reduced.matches) $("#surprise svg").animate([
+      {rotate:"0deg"}, {rotate:"170deg",translate:"0 -11px"}, {rotate:"360deg",translate:"0 0"}
+    ], 420);
     const options = groups.flatMap((games, group) => games.map((_, index) => [group, index]))
       .filter(([group, index]) => group !== pace || index !== selected);
     showGame(...options[Math.floor(Math.random() * options.length)]);

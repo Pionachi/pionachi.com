@@ -92,3 +92,108 @@
   .clip-button { transition: scale .22s, background-color .2s; }
   .clip-button:hover { scale: 1.1; }
 }
+
+/* The workshop is the front postcard. A light switch changes the whole scene. */
+.note strong { font: 600 20px/1.3 var(--display); }
+.lights {
+  position: absolute; z-index: 4; bottom: 19%; left: 6%; background: white; color: #164f50;
+  padding: 0 15px; display: inline-flex; align-items: center; gap: 6px; border-radius: 32px;
+  min-height: 44px; font: 600 16px var(--display); box-shadow: 0 3px 12px #12373733;
+}
+.lights svg { width: 20px; }
+.lights:hover { background: #fff0ba; }
+.lights .sun { stroke: #c47500; }
+.eyelid { opacity: 0; }
+.quip:not(:empty) {
+  position: absolute; z-index: 4; top: 0; left: 53%; translate: -50% -15%;
+  width: max-content; max-width: 72%; padding: .56em .96em;
+  text-align: center; color: #164f50; background: white;
+  border-radius: 25px; box-shadow: 0 4px 0 #12444914,0 9px 22px #09282916;
+  font: 550 clamp(15px, 1.52vw, 20px)/1.18 var(--display); pointer-events: none;
+}
+.quip:not(:empty)::after { content: ""; position: absolute; right: 20%; top: 95%; border: 10px solid transparent; border-top-color: white; border-right: 0; }
+.dream { display: none; pointer-events: none; }
+.night .dream { display: flex; position: absolute; right: 6%; top: 32%; color: #efe6b8; rotate: -21deg; }
+.dream i { font: 600 clamp(16px,1.8vw,26px) var(--display); }
+.dream i:nth-child(2) { translate: 4px -60%; scale: .76; }
+.dream i:last-child { translate: 5px -105%; scale: .56; }
+.night .snail:not(:hover,:focus-visible) .eyelid { opacity: 1; }
+.scene:has(.snail:is(:hover,:focus-visible)) .dream { visibility: hidden; }
+.night body:has(.hero) {
+  background: linear-gradient(90deg,#11233b88 10%,transparent 72%),url(studio/stars.svg) center 52px repeat,radial-gradient(ellipse 60% 620px at 76% 5%, #344576, transparent),
+    linear-gradient(#11233b,#142640 62%,#233555);
+}
+.night .wave { color: var(--card); }
+.night #games, .night #finder { background: var(--card); }
+.night #finder .wrap { background: #11233b; }
+.night .scene::before { background: radial-gradient(ellipse,#0407189c, transparent 70%); }
+.night .snail svg { filter: drop-shadow(0 0 26px #ffc65233); }
+.night .trail path:first-child { stroke: #8eb6db; }
+.night .trail path:not(:first-child) { filter: drop-shadow(0 0 8px #ffd56e); }
+.night .paces button, .night .album-nav > button { border-color: #7591a8; }
+.night .paces button:hover { background: var(--card); }
+.night .paces [aria-pressed=true], .night .paces [aria-pressed=true]:hover { background: var(--mint); color: white; }
+.night .postcard, .night .watch, .night .close, .night .media, .night #viewer .nav button { color: #164f50; }
+.night .album-dots button::before { background: #7696b8; }
+.night .album-dots button[aria-pressed=true]::before { background: var(--gold); }
+.night .album-nav > button:hover, .night #sound[aria-pressed=true], .night #sound:hover { background: var(--mint); }
+.night #contact .button { color: #143334; }
+#finder .wrap { background: color-mix(in srgb,var(--pace-tint) 32%,var(--paper)); transition: background .36s; }
+@media (max-width: 740px) {
+  .lights { font-size: 14px; padding-inline: 12px; }
+  .quip:not(:empty) { top: 4%; left: 46%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.night) .snail .eyelid { animation: blink 6.7s infinite; }
+  .night .dream i { animation: dreaming 2.8s ease-in-out infinite; }
+  .night .dream i:nth-child(2) { animation-delay: .32s; }
+  .night .dream i:last-child { animation-delay: .64s; }
+  @keyframes blink { 0%, 86%, 89%, 100% { opacity: 0; } 87%,88% { opacity: 1; } }
+  @keyframes dreaming { 50% { transform: translateY(-30%); opacity: .4; } }
+}
+
+/* Let the hats show through while the snail talks. */
+.scene:has(#outfit:not(:empty)) .quip:not(:empty) { left: 40%; top: 67%; }
+.scene:has(#outfit:not(:empty)) .quip:not(:empty)::after {
+  top: -9px; right: 12%; border-width: 0 0 10px 12px; border-bottom-color: white;
+}
+.shelf small { display: block; margin-top: 5px; color: var(--muted); font: 600 clamp(14px,1.12vw,16px)/1.35 "Nunito Sans",sans-serif; }
+.shelf a:is(:hover,:focus-visible) small { color: var(--ink); }
+.shelf li:nth-child(even) a:hover img { transform: translateY(-7px) rotate(3deg) scale(.98); }
+#contact {
+  isolation: isolate; position: relative; padding-bottom: clamp(110px,10vw,158px);
+  background: linear-gradient(160deg,#104448,#1b6260 95%);
+}
+.night #contact { background: radial-gradient(ellipse at 50% 115%, #265977, #102139 72%); }
+.hills {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: url(studio/hills.svg) center bottom / 100% auto no-repeat, url(studio/stars.svg) center top;
+}
+.hills i {
+  position: absolute; width: 5px; height: 5px; background: #fff39d;
+  box-shadow: 0 0 8px 3px #ffbe42; border-radius: 50%; bottom: 25%; left: 13%;
+}
+.hills i:nth-child(2) { left: 26%; bottom: 12%; animation-delay: -3s; }
+.hills i:nth-child(3) { left: 87%; bottom: 34%; animation-delay: -1.3s; }
+.mail-note { max-width: 29em; margin: 14px auto 6px; text-wrap: balance; min-height: 3.2em; }
+#contact .button { background: var(--gold); box-shadow: 0 4px 0 #ce7d11; }
+.site-footer .sign-off { font-weight: 400; }
+@media (min-width: 1600px) {
+  .hills { background-size: 100% 280px,auto; }
+}
+@media (max-width: 740px) {
+  .hills { background-size: 100% auto, 580px; }
+  .mail-note { max-width: 24em; min-height: 4.5em; line-height: 1.45; }
+  #contact { padding-bottom: clamp(78px,18vw,113px); }
+  #contact .button { max-width: 100%; font-size: clamp(16px,4.1vw,18px); padding-inline: 15px; }
+  .shelf small { font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hills i { animation: firefly 5.6s ease-in-out infinite; }
+  @keyframes firefly {
+    0%,100% { opacity: 0; }
+    30% { transform: translate(22px,-15px); opacity: 1; }
+    65% { transform: translate(-14px,-32px); opacity: .5; }
+  }
+  .to-top:hover { transform: translateY(-3px); }
+}

@@ -54,7 +54,7 @@
     <section class="hero wrap" aria-labelledby="welcome">
       <div class="intro">
         <h1 id="welcome">Little games.<br>Lovely <span>moments<svg viewBox="0 0 300 22" aria-hidden="true"><path d="M4 17Q117 -11 290 10Q302 12 294 16Q134 7 8 22Q-3 23 4 17" fill="#ffb837"/></svg></span>.</h1>
-        <p>We’re Pionachi, an indie game studio making playful puzzles and casual games for your phone.</p>
+        <p>We’re Pionachi. We make mobile puzzles and casual games. Our fastest team member is a snail on wheels.</p>
         <div class="hero-actions">
           <a class="button explore" href="#games">
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 7h10c4 0 5 4 6 9s-2 8-5 5l-3-3h-6l-3 3c-3 3-6 0-5-5S5 7 9 7Z"/><path d="M7 13h5m-2.5-2.5v5m8-1.5h.1m2.3-2.6h.1"/></svg>
@@ -77,12 +77,17 @@
         <button hidden data-toy="firstflight"></button>
         <button hidden data-toy="colorville"></button>
         <button hidden data-toy="paperflock"></button>
+        <div class="dream" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
         <div class="glints" aria-hidden="true"></div>
-        <button type="button" class="snail" aria-label="Make the Pionachi snail jump">
+        <span class="quip" role="status"></span>
+        <button type="button" class="snail" aria-label="Say hi to the Pionachi snail">
           <svg viewBox="0 0 1000 951" aria-hidden="true">
             <defs>
               <radialGradient id="eye-white" cx="55%" cy="46%" r="54%">
                 <stop offset="0.68" stop-color="#fffaf0"/><stop offset="1" stop-color="#e3d3bd"/>
+              </radialGradient>
+              <radialGradient id="lid">
+                <stop offset=".85" stop-color="#245f61"/><stop offset="1" stop-color="#245f61" stop-opacity="0"/>
               </radialGradient>
               <radialGradient id="iris" cx="54%" cy="10%" r="84%">
                 <stop stop-color="#33696a"/><stop offset=".45" stop-color="#103f40"/><stop offset="1" stop-color="#082f30"/>
@@ -104,7 +109,15 @@
             <image id="snail-body" href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
             <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
             <use href="#eye" transform="translate(731 415)"/>
+            <g class="eyelid" transform="translate(731 415)">
+              <ellipse rx="69" ry="69" fill="url(#lid)"/>
+              <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
+            </g>
             <use href="#eye" transform="translate(872 407) scale(.76 .84)"/>
+            <g class="eyelid" transform="translate(872 407) scale(.76 .84)">
+              <ellipse rx="69" ry="69" fill="url(#lid)"/>
+              <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
+            </g>
           </svg>
         </button>
       </div>
@@ -121,16 +134,16 @@
           </div>
         </div>
         <ul class="shelf">
-          <li><a href="/g/firstflight/?stay"><img src="g/firstflight/icon.webp" width="256" height="256" alt="">First Flight</a></li>
-          <li><a href="/g/twistack/?stay"><img src="g/twistack/icon.webp" width="256" height="256" alt="">Twistack</a></li>
-          <li><a href="/g/drifter/?stay"><img src="g/drifter/icon.webp" width="256" height="256" alt="">Drifter</a></li>
-          <li><a href="/g/foldport/?stay"><img src="g/foldport/icon.webp" width="256" height="256" alt="">Foldport</a></li>
-          <li><a href="/g/cast/?stay"><img src="g/cast/icon.webp" width="256" height="256" alt="">CAST: Shadow Theatre</a></li>
-          <li><a href="/g/wobbleriders/?stay"><img src="g/wobbleriders/icon.webp" width="256" height="256" alt="">Wobble Riders</a></li>
-          <li><a href="/g/snowpark/?stay"><img src="g/snowpark/icon.webp" width="256" height="256" alt="">Snow Park</a></li>
-          <li><a href="/g/spinmatch/?stay"><img src="g/spinmatch/icon.webp" width="256" height="256" alt="">Spin Match</a></li>
-          <li><a href="/g/toybox/?stay"><img src="g/toybox/icon.webp" width="256" height="256" alt="">Toybox</a></li>
-          <li><a href="/g/vaultbreaker/?stay"><img src="g/vaultbreaker/icon.webp" width="256" height="256" alt="">Vault Breaker</a></li>
+          <li><a href="/g/firstflight/?stay"><img src="g/firstflight/icon.webp" width="256" height="256" alt="">First Flight<small>Flight school, day one.</small></a></li>
+          <li><a href="/g/twistack/?stay"><img src="g/twistack/icon.webp" width="256" height="256" alt="">Twistack<small>Gravity has plans.</small></a></li>
+          <li><a href="/g/drifter/?stay"><img src="g/drifter/icon.webp" width="256" height="256" alt="">Drifter<small>Parking is optional.</small></a></li>
+          <li><a href="/g/foldport/?stay"><img src="g/foldport/icon.webp" width="256" height="256" alt="">Foldport<small>Mail takes a shortcut.</small></a></li>
+          <li><a href="/g/cast/?stay"><img src="g/cast/icon.webp" width="256" height="256" alt="">CAST: Shadow Theatre<small>Mind the shadow.</small></a></li>
+          <li><a href="/g/wobbleriders/?stay"><img src="g/wobbleriders/icon.webp" width="256" height="256" alt="">Wobble Riders<small>Two wheels. Probably.</small></a></li>
+          <li><a href="/g/snowpark/?stay"><img src="g/snowpark/icon.webp" width="256" height="256" alt="">Snow Park<small>No brakes. Big scarf.</small></a></li>
+          <li><a href="/g/spinmatch/?stay"><img src="g/spinmatch/icon.webp" width="256" height="256" alt="">Spin Match<small>A balanced diet.</small></a></li>
+          <li><a href="/g/toybox/?stay"><img src="g/toybox/icon.webp" width="256" height="256" alt="">Toybox<small>Batteries included.</small></a></li>
+          <li><a href="/g/vaultbreaker/?stay"><img src="g/vaultbreaker/icon.webp" width="256" height="256" alt="">Vault Breaker<small>Act natural.</small></a></li>
         </ul>
         <div class="joyride" hidden>
           <svg viewBox="0 0 1000 75" preserveAspectRatio="none" aria-hidden="true">
@@ -180,11 +193,15 @@
     <section id="studio" class="wrap" aria-labelledby="studio-title">
       <div class="about">
         <h2 id="studio-title">Meet Pionachi<span>.</span></h2>
-        <p>We’re an independent studio making mobile games for the little breaks in your day. We like to start with a question you can answer with your fingertips.</p>
+        <p>We’re an indie game studio with a soft spot for tiny worlds. Around here, a sheet of paper can become a city, a fox, or a perfectly good reason to miss your bus.</p>
       </div>
       <div class="album" aria-label="Game postcards" role="group">
         <div class="deck">
-          <figure class="postcard" data-game="firstflight" data-note="How do you make a bird feel light? In First Flight, a tap sends you up. Let go and feel the glide." data-film="An owl glides across the snow before two birds fly through hoops in a park and a busy street.">
+          <figure class="postcard workshop">
+            <img src="assets/studio/workshop.webp" width="1080" height="720" loading="lazy" alt="Our snail rolls across a keyboard as a sparrow makes off with a key and a paper fox watches">
+            <figcaption>Meanwhile, at Pionachi…</figcaption>
+          </figure>
+          <figure class="postcard" hidden data-game="firstflight" data-note="How do you make a bird feel light? In First Flight, a tap sends you up. Let go and feel the glide." data-film="An owl glides across the snow before two birds fly through hoops in a park and a busy street.">
             <img src="assets/studio/firstflight.webp" width="1120" height="747" loading="lazy" alt="A little chaffinch above a flower-lined market street">
             <figcaption>First Flight</figcaption>
           </figure>
@@ -197,6 +214,7 @@
             <figcaption>Vault Breaker</figcaption>
           </figure>
           <button hidden data-toy="vaultbreaker"></button>
+          <button class="lights" hidden></button>
           <button class="watch" hidden><svg aria-hidden="true"><use href="#play"/></svg>Watch clip</button>
         </div>
         <div class="album-nav" hidden>
@@ -209,16 +227,17 @@
         <div class="note" aria-live="polite" aria-atomic="true"></div>
         <details>
           <summary>Why a snail on wheels?</summary>
-          <p>Even our slowest character loves a joyride. The spiral in its shell is a nod to Fibonacci, whose name rhymes with ours.</p>
+          <p>The spiral is a little nod to Fibonacci. As for the wheels, we asked the snail how it felt about racing games. It came back with a shopping list.</p>
         </details>
       </div>
     </section>
     <section id="contact">
+      <div class="hills" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap">
         <button hidden data-toy="cast"></button>
         <button hidden data-toy="foldport"></button>
         <h2>Say hello<span>.</span></h2>
-        <p>Got a question, a game idea, or a bug to report?</p>
+        <p class="mail-note" role="status">Questions, game ideas, bug reports? We read every note.</p>
         <a class="button" href="mailto:support@pionachi.com">support@pionachi.com ↗</a>
       </div>
     </section>
@@ -235,11 +254,11 @@
   </dialog>
   <footer class="site-footer">
     <div class="wrap">
-      <span>© 2026 Pionachi</span>
+      <span>© 2026 Pionachi <span class="sign-off">· Made at snail speed.</span></span>
       <nav aria-label="Footer">
         <a href="/g/">Games</a>
         <a href="privacy/">Privacy policy</a>
-        <a href="#main">Back to top ↑</a>
+        <a href="#main" class="to-top">Back to top ↑</a>
       </nav>
     </div>
   </footer>
