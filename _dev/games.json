@@ -7,7 +7,7 @@
   {"folder": "ColorMixerAndPainter", "live": ["android"]},
   {"folder": "drifter/Drifter", "live": ["android"]},
   {"folder": "EchoWorkshop", "live": ["android"]},
-  {"folder": "FirstFlight", "live": ["android"]},
+  {"folder": "FirstFlight", "live": ["android", "ios"], "app_store_id": "6834816388"},
   {"folder": "FlyingPuzzle", "live": ["android"]},
   {"folder": "Foldport", "live": ["android"]},
   {"folder": "MergePuzzle", "live": ["android"]},
@@ -26,7 +26,7 @@
   {"folder": "WaterPuzzle", "live": ["android"]},
   {"folder": "Toybox", "live": ["android"]},
   {"folder": "twistack", "live": ["android"]},
-  {"folder": "VaultBreaker", "live": ["android"]},
+  {"folder": "VaultBreaker", "live": ["android", "ios"], "app_store_id": "6836864818"},
   {"folder": "WobbleRiders", "live": ["android"]},
   {"folder": "DrivePuzzle", "live": ["android"]}
 ]
