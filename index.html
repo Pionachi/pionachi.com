@@ -13,11 +13,27 @@
   <meta property="og:image" content="https://pionachi.com/assets/brand-sheet.svg">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/play.css">
   <script defer src="assets/site.js"></script>
+  <script defer src="assets/trail.js"></script>
+  <script defer src="assets/play.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <defs>
+      <radialGradient id="shine" cx=".32" cy=".24" r=".82">
+        <stop stop-color="#fff295"/><stop offset=".6" stop-color="#ffc132"/><stop offset="1" stop-color="#ed8b0a"/>
+      </radialGradient>
+      <symbol id="shell" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="19" fill="url(#shine)" stroke="#db830c" stroke-width="2"/>
+        <path d="M10 34C-2 10 34 1 35 21C36 36 15 39 14 25C13 15 27 14 27 22Q27 27 22 25" fill="none" stroke="#b96005" stroke-width="3.25" stroke-linecap="round"/>
+        <path d="M10 13Q15 6 24 6" stroke="#fff6ac" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    </defs>
+  </svg>
   <header class="site-header wrap">
     <a class="brand" href="./" aria-label="Pionachi home"><img src="assets/logo-lockup.svg" width="182" height="40" alt=""></a>
     <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-nav" aria-expanded="false" hidden><span></span></button>
@@ -25,18 +41,37 @@
       <a href="./" aria-current="page">Home</a>
       <a href="#games">Games</a>
       <a href="#studio">Studio</a>
+      <a class="mobile-contact" href="#contact">Contact</a>
     </nav>
-    <a class="nav-contact" href="#contact">Say hello <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <div class="extras">
+      <button id="collection" aria-label="Golden shell hunt" aria-haspopup="dialog" hidden>
+        <svg aria-hidden="true"><use href="#shell"/></svg><span>0/4</span>
+      </button>
+      <button id="sound" aria-label="Sound effects" aria-pressed="false" hidden>
+        <svg aria-hidden="true" class="line-icon" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+          <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          <path class="loud" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+      <a class="nav-contact" href="#contact">Say hello <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="welcome">
       <div class="intro">
         <h1 id="welcome">Little games.<br>Lovely <span>moments<svg viewBox="0 0 300 22" aria-hidden="true"><path d="M4 17Q117 -11 290 10Q302 12 294 16Q134 7 8 22Q-3 23 4 17" fill="#ffb837"/></svg></span>.</h1>
         <p>We’re Pionachi, an indie game studio making playful puzzles and casual games for your phone.</p>
-        <a class="button explore" href="#games">
-          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 7h10c4 0 5 4 6 9s-2 8-5 5l-3-3h-6l-3 3c-3 3-6 0-5-5S5 7 9 7Z"/><path d="M7 13h5m-2.5-2.5v5m8-1.5h.1m2.3-2.6h.1"/></svg>
-          Explore games
-        </a>
+        <div class="hero-actions">
+          <a class="button explore" href="#games">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 7h10c4 0 5 4 6 9s-2 8-5 5l-3-3h-6l-3 3c-3 3-6 0-5-5S5 7 9 7Z"/><path d="M7 13h5m-2.5-2.5v5m8-1.5h.1m2.3-2.6h.1"/></svg>
+            Explore games
+          </a>
+          <button class="play-now" aria-haspopup="dialog" hidden>
+            <svg width="17" height="18" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 3Q2 0 5 2L16 8Q19 10 16 12L5 18Q2 20 2 17Z"/></svg>
+            Play a puzzle
+          </button>
+        </div>
       </div>
       <div class="scene">
         <svg class="trail" viewBox="0 0 600 490" fill="none" aria-hidden="true">
@@ -49,6 +84,7 @@
         <span class="piece ring" aria-hidden="true"></span>
         <span class="piece plus" aria-hidden="true"></span>
         <span class="piece block" aria-hidden="true"></span>
+        <div class="glints" aria-hidden="true"></div>
         <button type="button" class="snail" aria-label="Make the Pionachi snail jump">
           <svg viewBox="0 0 1000 951" aria-hidden="true">
             <defs>
@@ -86,8 +122,44 @@
         </ul>
       </div>
     </section>
+    <section id="finder" aria-labelledby="pace-title" hidden>
+      <div class="wrap">
+        <div class="picker">
+          <h2 id="pace-title">Pick your pace<span>.</span></h2>
+          <div class="paces" role="group" aria-label="Play style">
+            <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16C0 6 13 7 20 3c2 13-5 19-13 15M3 21l11-10"/></svg>Unwind</button>
+            <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-3-4-9a7 7 0 0 1 14 0c0 6-4 5-4 9ZM10 21h4"/></svg>Think</button>
+            <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>Go fast</button>
+          </div>
+          <div class="choices" role="group" aria-label="Choose a game"></div>
+        </div>
+        <div class="info">
+          <div aria-live="polite" aria-atomic="true"><h3></h3><p></p></div>
+          <div class="stores"></div>
+          <button id="surprise"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.1M12 12h.1M16 16h.1" stroke-width="3"/></svg>Surprise me</button>
+        </div>
+        <div class="media">
+          <svg class="preview-path" viewBox="0 0 460 530" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M-20 368C70 337 84 450 28 433C-21 411 97 337 234 340S437 132 393 131C333 128 428 258 480 162" fill="none" stroke="#164f5055" stroke-width="3.5" stroke-dasharray="7 12"/>
+            <path fill="#fff" d="M50 48q5 25 27 28-22 4-27 28-4-24-27-28 23-3 27-28M408 350q5 23 22 25-17 4-22 25-4-21-22-25 18-2 22-25"/>
+            <circle fill="#ffb12e" cx="79" cy="172" r="10"/><circle fill="#f78565" cx="393" cy="67" r="9"/>
+          </svg>
+          <button class="zoom" aria-label="Enlarge gameplay screenshot" aria-haspopup="dialog">
+            <img id="shot" alt="">
+            <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6"/></svg>
+          </button>
+          <button data-shell="preview" aria-label="Collect the golden shell by the screenshots"><svg aria-hidden="true"><use href="#shell"/></svg></button>
+          <div class="nav">
+            <button aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <span aria-live="polite"></span>
+            <button aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
     <section id="studio" class="wrap">
       <div class="postcard">
+        <button data-shell="studio" aria-label="Collect the golden shell on the postcard" hidden><svg aria-hidden="true"><use href="#shell"/></svg></button>
         <img src="g/firstflight/og.jpg" width="1024" height="500" alt="A baby sparrow about to leave the nest in First Flight" loading="lazy">
       </div>
       <div>
@@ -104,6 +176,36 @@
       </div>
     </section>
   </main>
+  <dialog id="viewer" aria-label="Gameplay screenshots">
+    <button class="close" aria-label="Close screenshots"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <img alt="">
+  </dialog>
+  <dialog id="hunt" aria-labelledby="hunt-title">
+    <button class="close" aria-label="Close shell hunt"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="hunt-title">Golden shells</h2>
+    <p class="progress"></p>
+    <ul>
+      <li data-prize="snail"><a href="#welcome">Make the snail jump</a></li>
+      <li data-prize="preview"><a href="#finder">Look beside a game preview</a></li>
+      <li data-prize="studio"><a href="#studio">Check the studio postcard</a></li>
+      <li data-prize="trail"><button>Finish all three Snail Trail puzzles</button></li>
+    </ul>
+    <small>Progress lasts until you reload this page.</small>
+  </dialog>
+  <dialog id="puzzle" aria-labelledby="puzzle-title">
+    <button class="close" aria-label="Close puzzle"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="puzzle-title">Snail Trail</h2>
+    <p>Tap the tiles to turn them. Connect the snail to the star.</p>
+    <div class="level"></div>
+    <div class="board" role="group" aria-label="Rotating track tiles"></div>
+    <p class="outcome" role="status"></p>
+    <div class="puzzle-actions">
+      <button class="restart">Reset</button>
+      <button class="hint">Hint</button>
+      <button class="advance" hidden>Next puzzle</button>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Pionachi</span>
