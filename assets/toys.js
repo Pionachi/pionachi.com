@@ -1,0 +1,287 @@
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // Positions in the shared toy sheet, descriptive button labels and optional sound cues.
+  const toys = {
+    firstflight: ["0 0", "First Flight • Call the flock", [784, 1047, 988, 1319]],
+    colorville: ["50% 0", "Colorville • Change the paint color", [523, 784]],
+    paperflock: ["100% 0", "Paper Flock • Send the crane soaring", [659, 880, 1175]],
+    drifter: ["0 50%", "Drifter • Take the car for a spin", [196, 262, 330]],
+    snowpark: ["50% 50%", "Snow Park • Send the sled down the hill", [1047, 880, 659, 523]],
+    wobbleriders: ["100% 50%", "Wobble Riders • Jump the bike", [262, 392, 523]],
+    cast: ["0 100%", "CAST • Make a fox shadow", [392, 494, 587]],
+    vaultbreaker: ["50% 100%", "Vault Breaker • Spin the dial", [659, 784, 988, 1319]],
+    foldport: ["100% 100%", "Foldport • Send the letter flying", [587, 740, 880]],
+  };
+  const icon = document.querySelector("img.game-icon");
+  if (icon) {
+    const slug = icon.src.split("/").at(-2);
+    if (!Object.hasOwn(toys, slug)) return;
+    const holder = document.createElement("div");
+    holder.className = "game-emblem";
+    const button = document.createElement("button");
+    button.dataset.toy = slug;
+    icon.replaceWith(holder);
+    holder.append(icon, button);
+  }
+  const road = document.querySelector(".joyride");
+  if (road) road.hidden = false;
+
+  const paint = ["#f47d6a", "#9981de", "#2ab59d", "#55a3ea", "#ffb837"];
+  let color = 0;
+  function repaint() {
+    const index = color++ % paint.length;
+    const shade = paint[index];
+    const stroke = document.querySelector("#welcome path");
+    if (stroke) {
+      const body = document.querySelector("#snail-body");
+      if (index === paint.length - 1) body.removeAttribute("filter");
+      else {
+        const channels = shade.match(/[a-f0-9]{2}/gi).map((hex) => parseInt(hex, 16) / 255);
+        const rows = channels.map((c) => [c, 0, 1 - c, 0, 0].join(" "));
+        document.querySelector("#pigment").setAttribute("values", rows.join(" ") + " 0 0 0 1 0");
+        body.setAttribute("filter", "url(#repaint)");
+      }
+      stroke.style.fill = shade;
+      document.querySelectorAll(".trail circle").forEach((dot) => (dot.style.fill = shade));
+    } else {
+      icon.style.boxShadow = "0 0 0 6px " + shade + ", 0 12px 28px " + shade + "55";
+      document.querySelector(".game-hero h1").style.textDecoration = "underline 5px " + shade;
+    }
+  }
+
+  function react(button) {
+    const name = button.dataset.toy;
+    const art = button.firstElementChild;
+    document.dispatchEvent(new CustomEvent("toy-note", { detail: toys[name][2] }));
+    if (name === "colorville") repaint();
+    if (reduced.matches) {
+      button.classList.toggle("touched");
+      return;
+    }
+    // Use document coordinates so effects stay attached to the artwork during scrolling.
+    const bounds = art.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + scrollY + bounds.height / 2;
+    const size = button.offsetWidth;
+    const width = document.documentElement.clientWidth;
+    const layer = document.createElement("div");
+    layer.className = "toy-fx";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.height = document.documentElement.scrollHeight + "px";
+    document.body.append(layer);
+    const running = [];
+    function animate(target, frames, duration, delay = 0, easing = "ease-in-out") {
+      const motion = target.animate(frames, {
+        duration,
+        delay,
+        easing,
+        fill: target === art ? "backwards" : "both",
+      });
+      running.push(motion.finished);
+    }
+    function particle(type, diameter, px = x, py = y) {
+      const piece = document.createElement("span");
+      piece.className = type;
+      piece.style.cssText = "width:" + diameter + "px;left:" + px + "px;top:" + py + "px";
+      layer.append(piece);
+      return piece;
+    }
+    // Moving toys leave the real button in the tab order and never intercept a link on their path.
+    function travel(frames, duration) {
+      const copy = particle("toy-art", size);
+      copy.style.setProperty("--cell", toys[name][0]);
+      art.style.visibility = "hidden";
+      animate(copy, frames, duration);
+    }
+    const pose = (dx, dy, angle = 0, scale = 1, alpha = 1) => ({
+      transform: "translate(" + dx + "px," + dy + "px) rotate(" + angle + "deg) scale(" + scale + ")",
+      opacity: alpha,
+    });
+    function burst(type, count, distance, px = x, py = y) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.PI * (1.05 + (0.9 * i) / (count - 1));
+        const dx = Math.cos(a) * distance;
+        const dy = (Math.sin(a) - 0.2) * distance;
+        const p = particle(type, type === "coin" ? 19 : 7 + Math.random() * 13, px, py);
+        if (type === "paint") {
+          p.style.background = paint[i % paint.length];
+          p.style.borderRadius = "56% 44% 34% 66%";
+        }
+        if (type === "heart") p.textContent = "♥";
+        animate(
+          p,
+          [pose(0, 0, 0, 0.35, 0), pose(dx * 0.7, dy, 90), pose(dx, dy + distance * 0.64, 200, 0.55, 0)],
+          730,
+          i * 24,
+        );
+      }
+    }
+    const pop = () =>
+      animate(art, [pose(0, 0), pose(0, 4, -10, 0.8), pose(0, -8, 12, 1.14), pose(0, 0)], 450);
+    const reach = Math.min(width * 0.65, 580);
+    switch (name) {
+      case "firstflight": {
+        pop();
+        const direction = x > width / 2 ? -1 : 1;
+        for (let i = 0; i < 6; i++) {
+          const bird = particle("flock-bird", size * (0.6 + (i % 3) * 0.15));
+          bird.style.backgroundPosition = (i % 3) * 50 + "% " + Math.floor(i / 3) * 100 + "%";
+          const dx = direction * reach,
+            dy = ((i % 3) - 1) * size;
+          animate(
+            bird,
+            [
+              pose(0, 0, 0, 0.2, 0),
+              pose(dx * 0.25, dy - 45, -12),
+              pose(dx * 0.63, dy + 35, 9),
+              pose(dx, dy - 95, -12, 0.74, 0),
+            ],
+            1680,
+            140 * i,
+          );
+        }
+        break;
+      }
+      case "colorville": {
+        pop();
+        burst("paint", 12, size * 1.25);
+        const line = document.querySelector("#welcome svg");
+        if (line) animate(line, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], 460);
+        break;
+      }
+      case "paperflock": {
+        const dx = x > width / 2 ? -reach * 0.62 : reach * 0.62;
+        travel(
+          [
+            pose(0, 0),
+            pose(dx * 0.34, -size, 12),
+            pose(dx, -size * 1.6, -14),
+            pose(dx * 1.04, -size * 0.35, -32, 0.8),
+            pose(dx * 0.53, size * 0.25, -12, 0.9),
+            pose(0, 0),
+          ],
+          1720,
+        );
+        burst("spark", 7, size * 0.8);
+        break;
+      }
+      case "drifter":
+      case "wobbleriders": {
+        const bike = name === "wobbleriders";
+        const frames = [];
+        const track = road?.querySelector("path");
+        const pathLength = track?.getTotalLength();
+        const box = track?.ownerSVGElement.getBoundingClientRect();
+        // Start at the parked position, roll off one edge, and return from the other.
+        const start = track ? (x - box.left) / box.width : x / width;
+        for (let i = 0; i <= 100; i++) {
+          const t = i / 100;
+          const u = start + (bike ? -1 : 1) * t;
+          const pct = (u + 1) % 1;
+          const point = track?.getPointAtLength(pathLength * pct);
+          const dx = track ? box.left + (point.x * box.width) / 1000 - x : (pct - start) * width;
+          const dy = track ? box.top + scrollY + (point.y * box.height) / 75 - y : 0;
+          const jump = bike ? Math.max(0, Math.sin((t - 0.11) * Math.PI * 1.8)) : 0;
+          const tilt = bike ? jump * 27 : Math.sin(t * 4 * Math.PI) * 8;
+          const alpha = Math.min(1, Math.min(pct, 1 - pct) * 16);
+          const frame = pose(dx, dy - jump * size * 0.92, tilt, 1, alpha);
+          if (bike) frame.transform += " scaleX(-1)";
+          frame.offset = t;
+          frames.push(frame);
+        }
+        // Fade the wrap between road edges to avoid a streak across the page.
+        const seam = frames.findIndex((_, i) => (bike ? start - i / 100 < 0 : start + i / 100 >= 1));
+        if (seam > 0) frames[seam - 1].opacity = frames[seam].opacity = 0;
+        travel(frames, bike ? 1920 : 1460);
+        burst("puff", 6, 46, x + (bike ? 1 : -1) * size * 0.42, y + size * 0.25);
+        break;
+      }
+      case "snowpark": {
+        const dx = x > width / 2 ? -reach * 0.9 : reach * 0.9;
+        const glide = [
+          pose(0, 0),
+          pose(-dx * 0.07, -15, -18),
+          pose(dx * 0.32, 40, 18),
+          pose(dx * 0.74, 85, -20),
+          pose(dx, 146, 9, 0.5, 0),
+          pose(0, -30, 0, 0.6, 0),
+          pose(0, 0),
+        ];
+        if (dx < 0) for (const frame of glide) frame.transform += " scaleX(-1)";
+        travel(glide, 1850);
+        for (let i = 0; i < 38; i++) {
+          const snow = particle("snow", 5 + Math.random() * 10, x + Math.random() * dx, y - 45);
+          animate(
+            snow,
+            [pose(0, 0, 0, 1, 0), pose(15, 55), pose(-25, 160), pose(20, 290, 0, 1, 0)],
+            1200 + i * 22,
+            Math.random() * 480,
+          );
+        }
+        break;
+      }
+      case "vaultbreaker":
+        animate(art, [pose(0, 0), pose(0, 0, 185), pose(0, 0, 80), pose(0, 0, 360)], 930);
+        burst("coin", 10, size * 1.7);
+        break;
+      case "cast": {
+        const shadow = particle("toy-art shadow-fox", size);
+        shadow.style.setProperty("--cell", toys.cast[0]);
+        animate(
+          shadow,
+          [
+            pose(0, 0, 0, 0.7, 0),
+            pose(size * 0.46, 0, 16, 1.65, 0.23),
+            pose(size * 0.76, 0, 21, 1.25, 0.22),
+            pose(0, 0, 0, 1, 0),
+          ],
+          1400,
+        );
+        animate(art, [pose(0, 0), pose(0, -15, -12), pose(0, 0, 9), pose(0, -4, -5), pose(0, 0)], 1160);
+        break;
+      }
+      case "foldport": {
+        const dx = x > width / 2 ? -reach * 0.55 : reach * 0.55;
+        travel(
+          [
+            pose(0, 0),
+            pose(dx * 0.2, -60, -20),
+            pose(dx, -116, -8, 0.7),
+            pose(dx * 1.6, -55, -36, 0.2, 0),
+            pose(16, 30, 24, 0.4, 0),
+            pose(0, 0),
+          ],
+          1530,
+        );
+        burst("heart", 7, size * 1.15);
+        break;
+      }
+    }
+    return Promise.allSettled(running).then(() => {
+      layer.remove();
+      art.style.visibility = "";
+    });
+  }
+
+  for (const button of document.querySelectorAll("[data-toy]")) {
+    const [cell, label] = toys[button.dataset.toy];
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    const art = document.createElement("span");
+    art.className = "toy-art";
+    art.style.setProperty("--cell", cell);
+    button.append(art);
+    button.hidden = false;
+    let active = false;
+    button.onclick = async () => {
+      if (active) return;
+      active = true;
+      try {
+        await react(button);
+      } finally {
+        active = false;
+      }
+    };
+  }
+})();

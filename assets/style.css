@@ -78,13 +78,6 @@ body:has(.hero) { overflow-x: clip; }
 .snail svg { width: 100%; filter: drop-shadow(0 10px 6px #a65b151a); transform: rotate(-5deg); transition: transform .35s; }
 .scene::before { content: ""; position: absolute; left: 20%; bottom: 6%; width: 60%; height: 7%; background: radial-gradient(ellipse, #a66b2d4a, transparent 68%); filter: blur(5px); }
 @media (hover: hover) { .snail:hover svg { transform: rotate(-9deg) translateY(-2%); } }
-.piece { position: absolute; display: block; transform: translateY(0) var(--tilt); animation: bob 5s ease-in-out infinite; }
-.ring { width: 14%; aspect-ratio: 1; right: 4%; top: 4%; --tilt: rotate(30deg) scaleX(.8); border-radius: 50%; background: radial-gradient(circle, transparent 32%, #158e83 34%, #42c2af 44%, #96edcf 60%, #2baf97 71%); filter: drop-shadow(6px 6px 0 #239884) drop-shadow(4px 5px 6px #41786424); }
-.plus { top: 17%; left: 2%; width: 12%; aspect-ratio: 1; --tilt: rotate(-19deg); filter: drop-shadow(2px 5px 0 #df6245) drop-shadow(2px 5px 6px #a8483420); animation-delay: -2s; }
-.plus::before, .plus::after { content: ""; position: absolute; inset: 0 33%; border-radius: 27% / 10%; background: linear-gradient(110deg,#ffb394,#ff8568 40%,#ff795c); }
-.plus::after { transform: rotate(90deg); background: linear-gradient(90deg,#ffaf91,#ff8669 42%,#ff7b5e); }
-.block { width: 10%; aspect-ratio: 1; bottom: 10%; right: 2%; border-radius: 24%; background: linear-gradient(125deg,#c7b3ff,#9e82ec 75%); --tilt: rotate(22deg); box-shadow: inset 2px 3px 4px #e0d2ff, 1px 3px #8768d2, 2px 7px #795aca, 4px 12px 12px #573c8d26; animation-delay: -3s; }
-@keyframes bob { 50% { transform: translateY(-9px) var(--tilt); } }
 #games { background: white; position: relative; padding: clamp(24px, 2.4vw, 42px) 0 64px; }
 .wave { width: 100%; height: clamp(36px, 4.5vw, 84px); position: absolute; bottom: calc(100% - 1px); color: white; }
 .shelf-header { display: flex; align-items: center; gap: 28px; }

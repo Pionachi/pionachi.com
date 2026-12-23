@@ -8,19 +8,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.extras, .hero-actions, .play-now, #collection, .paces, .paces button, .choices, .stores, .stores a,
-#surprise, :is(.media,#viewer) .nav, .puzzle-actions { display: flex; align-items: center; gap: 10px; }
+.extras, .hero-actions, .dress, .paces, .paces button, .choices, .stores, .stores a,
+#surprise, :is(.media,#viewer) .nav { display: flex; align-items: center; gap: 10px; }
 .extras { justify-self: end; gap: 6px; }
 .extras .nav-contact { margin-left: 8px; }
 .mobile-contact, #sound[aria-pressed=true] .mute, #sound[aria-pressed=false] .loud { display: none; }
-#sound, #collection, :is(.media,#viewer) .nav button, .close { min-width: 44px; height: 44px; border-radius: 40px; }
+#sound, :is(.media,#viewer) .nav button, .close { min-width: 44px; height: 44px; border-radius: 40px; }
 #sound, :is(.media,#viewer) .nav button, .close { display: grid; place-items: center; }
-#sound:hover, #sound[aria-pressed=true], #collection:hover, .close:hover { background: #164f5010; }
-#collection { gap: 5px; font: 600 16px var(--display); padding-inline: 8px; }
-#collection svg { width: 25px; height: 25px; }
+#sound:hover, #sound[aria-pressed=true], .close:hover { background: #164f5010; }
 .hero-actions { gap: clamp(18px,2vw,32px); }
-.play-now, #surprise { font: 600 18px var(--display); min-height: 44px; }
-.play-now:hover, #surprise:hover, .info h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.dress, #surprise { font: 600 18px var(--display); min-height: 44px; }
+.dress:hover, #surprise:hover, .info h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .snail { transition: translate .24s ease-out; }
 .glints { position: absolute; inset: 0; pointer-events: none; }
 .glints i {
@@ -78,17 +76,6 @@
 :is(.media,#viewer) .nav button { background: #fffc; }
 :is(.media,#viewer) .nav button:hover { background: white; }
 
-/* Collectible shells */
-[data-shell] { position: absolute; z-index: 1; width: 48px; height: 48px; transition: transform .25s; }
-[data-shell] svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 1px #904a193d); }
-[data-shell]:hover { transform: rotate(35deg) scale(1.1); }
-[data-shell=preview] { right: 3%; top: 10%; }
-[data-shell=studio] { right: -12px; bottom: -10px; rotate: -24deg; }
-#notice:not(:empty) {
-  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 4;
-  max-width: 95%; width: max-content; border-radius: 36px; padding: 14px 23px;
-  font: 500 18px var(--display); color: white; background: var(--ink); pointer-events: none;
-}
 body:has(dialog[open]) { overflow: hidden; }
 dialog {
   color: var(--ink); background: var(--paper); border: 0; padding: 28px;
@@ -97,44 +84,12 @@ dialog {
 }
 dialog::backdrop { background: #0b383bad; }
 .close { position: absolute; right: 10px; top: 10px; }
-dialog h2 { font-size: 34px; padding-inline: 22px; }
 dialog p { margin: 12px 0; line-height: 1.35; font-size: 16px; }
-#hunt ul { list-style: none; padding: 0; }
-#hunt li { display: flex; align-items: center; text-align: left; gap: 10px; background: white; border-radius: 16px; margin: 8px 0; padding: 8px 14px; }
-#hunt li::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #739793; }
-#hunt li.found::before { content: "✓"; text-align: center; font: bold 14px/18px sans-serif; background: var(--gold); border: 2px solid #e99510; }
-#hunt li a, #hunt li button { flex: 1; padding-block: 10px; text-align: left; font: 500 17px/1.2 var(--display); text-decoration: none; }
-#hunt li :is(a,button):hover { text-decoration: underline; }
-#hunt small { font-size: 13px; color: var(--muted); }
-
 #viewer { width: min(96%, 530px); max-height: 98dvh; padding: 12px; background: #103b3d; }
 #viewer img { margin: auto; max-width: 100%; height: calc(96dvh - 88px); object-fit: contain; touch-action: pan-y pinch-zoom; border-radius: 16px; }
 #viewer .nav { justify-content: center; }
 #viewer .nav span { color: white; }
 #viewer .close { background: white; top: 12px; right: 12px; }
-
-/* Snail Trail */
-.level { margin: 16px 0 10px; font: 600 16px var(--display); }
-.board {
-  width: min(100%, 48dvh); min-width: min(100%,250px); margin: auto;
-  display: grid; grid-template-columns: repeat(var(--size), 1fr); gap: 5px;
-  background: #b4dbcc; padding: 7px; border-radius: 20px; touch-action: manipulation;
-}
-.board > * { position: relative; aspect-ratio: 1; color: #92bcb1; background: #fffefa; border-radius: 15%; }
-.board > button { box-shadow: 0 3px 0 #85b6a8; transition: background .2s; }
-.board > button:hover { background: #fff3cc; }
-.board > button:active { translate: 0 2px; }
-.board > button:focus-visible { z-index: 1; outline-offset: 1px; }
-.board .joined { color: #15846d; background: #e1fff2; }
-.board svg { width: 100%; }
-.board img, .board span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
-.board img { width: 70%; z-index: 2; pointer-events: none; }
-.board span { font: clamp(30px,7dvh,52px)/1 sans-serif; color: var(--gold); -webkit-text-stroke: 1px #ce7404; }
-.board .joined span { filter: drop-shadow(0 0 8px #ffd15b); }
-.outcome { font-weight: 800; min-height: 1.35em; margin-block: 9px; }
-.puzzle-actions { justify-content: center; }
-.puzzle-actions button { background: var(--mint); border-radius: 28px; font: 600 17px var(--display); min-height: 46px; padding-inline: 23px; }
-.puzzle-actions .advance, .puzzle-actions .hint { background: var(--gold); }
 
 @media (max-width: 1120px) {
   .extras { gap: 0; }
@@ -148,7 +103,7 @@ dialog p { margin: 12px 0; line-height: 1.35; font-size: 16px; }
   .site-header { grid-template-columns: auto 1fr auto; }
   .site-header nav { justify-self: center; }
   .explore { font-size: 17px; padding: 13px 20px; }
-  .play-now { font-size: 16px; gap: 6px; }
+  .dress { font-size: 16px; gap: 6px; }
   #finder .wrap { padding: 26px; gap: 0 3%; }
   .paces button { font-size: 15px; }
   .stores a { font-size: 15px; gap: 6px; }
@@ -175,17 +130,15 @@ dialog p { margin: 12px 0; line-height: 1.35; font-size: 16px; }
   .stores { gap: 7px; }
   .stores a { min-height: 44px; }
   #surprise { margin-top: 5px; gap: 6px; font-size: 15px; }
-  [data-shell=preview] { right: -3px; top: -4px; padding: 8px; }
 }
 @media (max-width: 405px) {
   .explore { padding-inline: 15px; gap: 7px; font-size: 16px; }
   .hero-actions { gap: 14px; }
-  .play-now { font-size: 15px; }
+  .dress { font-size: 15px; }
   .paces button svg { display: none; }
   #finder .wrap { padding-inline: 10px; gap: 22px 10px; }
   .stores a { padding-inline: 11px; }
   dialog { padding: 25px 14px 16px; }
-  dialog h2 { font-size: 28px; }
   :is(.media,#viewer) .nav { gap: 1px; }
 }
 @media (max-width: 355px) {
@@ -194,5 +147,4 @@ dialog p { margin: 12px 0; line-height: 1.35; font-size: 16px; }
   :is(.media,#viewer) .nav button { min-width: 40px; }
   .info p { font-size: 14px; }
   .info h3 { font-size: 22px; }
-  .puzzle-actions button { padding-inline: 16px; }
 }

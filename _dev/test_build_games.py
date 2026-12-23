@@ -247,6 +247,20 @@ class DescriptionHtml(unittest.TestCase):
 
 
 class GamePage(unittest.TestCase):
+    def test_studio_toys_follow_the_homepage_lineup(self):
+        import re
+        home = (Path(__file__).resolve().parents[1] / "index.html").read_text()
+        toys = re.findall(r'data-toy="([a-z]+)"', home)
+        self.assertEqual(len(toys), 9)
+        self.assertEqual(set(toys), bg.TOY_GAMES)
+        for slug in [*toys, "stacktwist"]:
+            with self.subTest(slug=slug):
+                html = bg.render_game_page(make_game(slug=slug), {slug: NO_ASSETS})
+                for asset in ("toys.js", "toys.css"):
+                    self.assertEqual(f"/assets/{asset}" in html, slug in toys)
+                self.assertIn(f'href="{PLAY}"', html)
+
+
     def test_page_escapes_title_and_text(self):
         html = bg.render_game_page(make_game(full="<script>alert(1)</script>"), {"stacktwist": NO_ASSETS})
         self.assertIn("<h1>Stack &amp; Twist</h1>", html)

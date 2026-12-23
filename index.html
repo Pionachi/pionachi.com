@@ -16,26 +16,16 @@
   <link rel="stylesheet" href="assets/play.css">
   <link rel="stylesheet" href="assets/studio.css">
   <script defer src="assets/site.js"></script>
-  <script defer src="assets/trail.js"></script>
   <script defer src="assets/play.js"></script>
   <script defer src="assets/studio.js"></script>
-  <link rel="stylesheet" href="assets/arcade.css">
-  <script defer src="assets/minis.js"></script>
-  <script defer src="assets/arcade.js"></script>
+  <link rel="stylesheet" href="assets/toys.css">
+  <script defer src="assets/toys.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg width="0" height="0" class="symbols" aria-hidden="true">
     <defs>
-      <radialGradient id="shine" cx=".32" cy=".24" r=".82">
-        <stop stop-color="#fff295"/><stop offset=".6" stop-color="#ffc132"/><stop offset="1" stop-color="#ed8b0a"/>
-      </radialGradient>
-      <symbol id="shell" viewBox="0 0 44 44">
-        <circle cx="22" cy="22" r="19" fill="url(#shine)" stroke="#db830c" stroke-width="2"/>
-        <path d="M10 34C-2 10 34 1 35 21C36 36 15 39 14 25C13 15 27 14 27 22Q27 27 22 25" fill="none" stroke="#b96005" stroke-width="3.25" stroke-linecap="round"/>
-        <path d="M10 13Q15 6 24 6" stroke="#fff6ac" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-      </symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M6 5q0-3.7 3.2-1.9L21 10q3 2 0 4L9.2 20.9Q6 22.7 6 19Z" fill="currentColor" stroke="none"/></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     </defs>
@@ -50,9 +40,6 @@
       <a class="mobile-contact" href="#contact">Contact</a>
     </nav>
     <div class="extras">
-      <button id="collection" aria-label="Golden shell hunt" aria-haspopup="dialog" hidden>
-        <svg aria-hidden="true"><use href="#shell"/></svg><span>0/4</span>
-      </button>
       <button id="sound" aria-label="Sound effects" aria-pressed="false" hidden>
         <svg aria-hidden="true" class="line-icon" viewBox="0 0 24 24">
           <path d="M3 9h4l5-4v14l-5-4H3Z"/>
@@ -73,13 +60,13 @@
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 7h10c4 0 5 4 6 9s-2 8-5 5l-3-3h-6l-3 3c-3 3-6 0-5-5S5 7 9 7Z"/><path d="M7 13h5m-2.5-2.5v5m8-1.5h.1m2.3-2.6h.1"/></svg>
             Explore games
           </a>
-          <button class="play-now" aria-haspopup="dialog" hidden>
-            <svg width="17" height="18" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 3Q2 0 5 2L16 8Q19 10 16 12L5 18Q2 20 2 17Z"/></svg>
-            Play a puzzle
+          <button class="dress" hidden aria-label="Dress up the snail" title="Dress up the snail">
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4 3l-1 2 10 6v2H2v-2l10-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            Dress up
           </button>
         </div>
       </div>
-      <div class="scene" role="group" aria-label="Snail and musical toys">
+      <div class="scene" role="group" aria-label="Snail and friends">
         <svg class="trail" viewBox="0 0 600 490" fill="none" aria-hidden="true">
           <path d="M-32 343C92 395 124 260 47 271C-12 280 23 370 165 353M424 107C477 8 607 71 582 132C562 181 516 139 562 102S665 103 718 62" stroke="#87bcb0" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 12"/>
           <path d="M96 65Q115 63 124 39Q125 63 149 70Q124 71 118 95Q116 72 96 65" fill="#ffb633"/>
@@ -87,14 +74,9 @@
           <circle cx="66" cy="219" r="7" fill="#70ceb7"/><circle cx="345" cy="29" r="6.5" fill="#fa8b73"/>
           <circle cx="490" cy="414" r="6.5" fill="#9c8bd5"/>
         </svg>
-        <button type="button" class="piece ring" aria-label="Bounce the green ring"></button>
-        <button type="button" class="piece plus" aria-label="Bounce the coral plus"></button>
-        <button type="button" class="piece block" aria-label="Bounce the purple block"></button>
-        <button class="dress" hidden aria-label="Dress up the snail" title="Dress up the snail">
-          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4 3l-1 2 10 6v2H2v-2l10-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-          Dress up
-        </button>
-        <div class="toy-message" role="status"></div>
+        <button hidden data-toy="firstflight"></button>
+        <button hidden data-toy="colorville"></button>
+        <button hidden data-toy="paperflock"></button>
         <div class="glints" aria-hidden="true"></div>
         <button type="button" class="snail" aria-label="Make the Pionachi snail jump">
           <svg viewBox="0 0 1000 951" aria-hidden="true">
@@ -108,11 +90,18 @@
               <g id="eye"><ellipse rx="51" ry="50" fill="url(#eye-white)"/>
                 <g class="pupil"><ellipse rx="35" ry="38" fill="url(#iris)"/><circle cx="13" cy="-17" r="11" fill="#fffaf2"/></g>
               </g>
+              <filter id="repaint" color-interpolation-filters="sRGB">
+                <!-- Only the warm parts of the toy take paint. Keep the molded highlights. -->
+                <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2 0 -2 0 0" result="warm"/>
+                <feColorMatrix in="SourceGraphic" id="pigment" result="tint"/>
+                <feComposite in="tint" in2="warm" operator="in"/>
+                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge>
+              </filter>
               <clipPath id="toy">
                 <path d="M150 626C-4 465 68 123 367 119Q570 118 642 320Q674 290 709 283L694 204A56 56 0 1 1 726 191L755 275L794 277L821 215A51 51 0 1 1 868 233L849 298C942 349 976 515 837 580C747 619 791 760 636 813L632 813A78 78 0 0 1 490 822H311A77 77 0 0 1 170 812C30 796 56 666 150 626Z"/>
               </clipPath>
             </defs>
-            <image href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
+            <image id="snail-body" href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
             <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
             <use href="#eye" transform="translate(731 415)"/>
             <use href="#eye" transform="translate(872 407) scale(.76 .84)"/>
@@ -143,10 +132,18 @@
           <li><a href="/g/toybox/?stay"><img src="g/toybox/icon.webp" width="256" height="256" alt="">Toybox</a></li>
           <li><a href="/g/vaultbreaker/?stay"><img src="g/vaultbreaker/icon.webp" width="256" height="256" alt="">Vault Breaker</a></li>
         </ul>
+        <div class="joyride" hidden>
+          <svg viewBox="0 0 1000 75" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M10 47 C140 24 200 74 350 43 S546 24 650 45 S858 64 990 35" fill="none" stroke="#92c7bc" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 12"/>
+          </svg>
+          <button hidden data-toy="drifter"></button>
+          <button hidden data-toy="wobbleriders"></button>
+        </div>
       </div>
     </section>
     <section id="finder" aria-labelledby="pace-title" hidden>
       <div class="wrap">
+        <button hidden data-toy="snowpark"></button>
         <div class="picker">
           <h2 id="pace-title">Pick your pace<span>.</span></h2>
           <div class="paces" role="group" aria-label="Play style">
@@ -172,7 +169,6 @@
             <img id="shot" alt="">
             <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6"/></svg>
           </button>
-          <button data-shell="preview" aria-label="Collect the golden shell by the screenshots"><svg aria-hidden="true"><use href="#shell"/></svg></button>
           <div class="nav">
             <button aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
             <span aria-live="polite"></span>
@@ -200,8 +196,8 @@
             <img src="assets/studio/vaultbreaker.webp" width="1120" height="747" loading="lazy" alt="A masked thief listening closely to a golden safe dial">
             <figcaption>Vault Breaker</figcaption>
           </figure>
+          <button hidden data-toy="vaultbreaker"></button>
           <button class="watch" hidden><svg aria-hidden="true"><use href="#play"/></svg>Watch clip</button>
-          <button data-shell="studio" aria-label="Collect the golden shell on the postcard" hidden><svg aria-hidden="true"><use href="#shell"/></svg></button>
         </div>
         <div class="album-nav" hidden>
           <button class="older" aria-label="Previous postcard"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -219,6 +215,8 @@
     </section>
     <section id="contact">
       <div class="wrap">
+        <button hidden data-toy="cast"></button>
+        <button hidden data-toy="foldport"></button>
         <h2>Say hello<span>.</span></h2>
         <p>Got a question, a game idea, or a bug to report?</p>
         <a class="button" href="mailto:support@pionachi.com">support@pionachi.com ↗</a>
@@ -235,32 +233,6 @@
     <button class="close" aria-label="Close screenshots"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
     <img alt="">
   </dialog>
-  <dialog id="hunt" aria-labelledby="hunt-title">
-    <button class="close" aria-label="Close shell hunt"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="hunt-title">Golden shells</h2>
-    <p class="progress"></p>
-    <ul>
-      <li data-prize="snail"><a href="#welcome">Make the snail jump</a></li>
-      <li data-prize="preview"><a href="#finder">Look beside a game preview</a></li>
-      <li data-prize="studio"><a href="#studio">Check the studio postcard</a></li>
-      <li data-prize="trail"><button>Finish all three Snail Trail puzzles</button></li>
-    </ul>
-    <small>Progress lasts until you reload this page.</small>
-  </dialog>
-  <dialog id="puzzle" aria-labelledby="puzzle-title">
-    <button class="close" aria-label="Close puzzle"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="puzzle-title">Snail Trail</h2>
-    <p>Tap the tiles to turn them. Connect the snail to the star.</p>
-    <div class="level"></div>
-    <div class="board" role="group" aria-label="Rotating track tiles"></div>
-    <p class="outcome" role="status"></p>
-    <div class="puzzle-actions">
-      <button class="restart">Reset</button>
-      <button class="hint">Hint</button>
-      <button class="advance" hidden>Next puzzle</button>
-    </div>
-  </dialog>
-  <div id="notice" role="status"></div>
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Pionachi</span>

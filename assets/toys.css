@@ -1,0 +1,81 @@
+/* The same nine little objects appear on the studio page and beside their game icons. */
+[data-toy] {
+  position: absolute;
+  z-index: 2;
+  width: clamp(64px, 8vw, 106px);
+  aspect-ratio: 1;
+  min-width: 44px;
+  border-radius: 50%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.toy-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(studio/toys.webp) var(--cell) / 300% 300% no-repeat;
+  filter: drop-shadow(0 6px 4px #4c341a23);
+  pointer-events: none;
+}
+[data-toy]:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+.snail svg { overflow: visible; }
+#outfit { filter: drop-shadow(0 7px 4px #67391744); }
+.scene [data-toy] { width: 19%; }
+.scene [data-toy=firstflight] { top: 1%; right: 0; rotate: -7deg; }
+.scene [data-toy=colorville] { left: -1%; top: 15%; rotate: -17deg; width: 17%; }
+.scene [data-toy=paperflock] { right: -1%; bottom: 5%; rotate: 9deg; }
+.joyride { position: relative; height: clamp(74px, 7.5vw, 104px); margin: 12px 0 -24px; }
+.joyride svg { position: absolute; width: 100%; height: 100%; }
+.joyride [data-toy] { width: clamp(68px, 8.5vw, 110px); }
+.joyride [data-toy=drifter] { left: 6%; top: 48%; translate: 0 -50%; }
+.joyride [data-toy=wobbleriders] { right: 8%; top: 51%; translate: 0 -50%; }
+[data-toy=wobbleriders] .toy-art { scale: -1 1; }
+#finder .wrap, #contact .wrap { position: relative; }
+#finder [data-toy=snowpark] { bottom: -28px; right: 0; rotate: -12deg; }
+#finder [data-toy=snowpark] .toy-art { scale: -1 1; }
+.deck [data-toy=vaultbreaker] { right: -5%; bottom: -6%; z-index: 5; width: 17%; }
+#contact [data-toy=cast] { left: 1%; top: -69px; translate: 0 -88%; width: clamp(84px, 9vw, 110px); }
+#contact [data-toy=foldport] { right: 8%; top: 25%; rotate: 13deg; }
+#contact [data-toy=foldport]:focus-visible { outline-color: white; }
+.game-emblem { position: relative; flex: none; }
+.game-emblem [data-toy] { width: 54%; bottom: -12%; right: -12%; }
+.game-emblem .toy-art { filter: drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(0 5px 6px #43271c4d); }
+
+/* Transient effects live in a clipped layer, away from links and scroll gestures. */
+.toy-fx {
+  position: absolute; top: 0; left: 0; width: 100%; overflow: clip;
+  pointer-events: none; z-index: 6; user-select: none;
+}
+.toy-fx > * { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
+.toy-fx .toy-art { height: auto; }
+.toy-fx .flock-bird { background: url(studio/flock.webp) no-repeat; background-size: 300% 200%; }
+.toy-fx .puff { border-radius: 50%; background: #bfd6d7; }
+.toy-fx .snow { border-radius: 50%; background: white; box-shadow: 0 1px 5px #458eb877; }
+.toy-fx .coin { border-radius: 50%; background: linear-gradient(135deg,#fff99e,#ffbc23 65%); border: 2px solid #e69519; box-shadow: inset 0 0 0 2px #ffe47a,0 2px 0 #af620f; }
+.toy-fx .spark { background: #ffba23; clip-path: polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%); }
+.toy-fx .heart { color: #ff856f; font: 24px/1 sans-serif; }
+.toy-fx .shadow-fox { filter: brightness(.12) sepia(.8); transform-origin: bottom center; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-toy] .toy-art { transition: transform .2s cubic-bezier(.25,.8,.5,1.6); }
+  [data-toy]:is(:hover,:focus-visible) .toy-art { transform: translateY(-6%) scale(1.09) rotate(6deg); }
+  [data-toy]:active .toy-art { transform: scale(.91); }
+  .scene [data-toy] { animation: hover-toy 4.6s ease-in-out infinite; }
+  .scene [data-toy=paperflock] { animation-delay: -2s; }
+  .scene [data-toy=colorville] { animation-delay: -3.3s; }
+  @keyframes hover-toy { 50% { translate: 0 -9%; } }
+}
+@media (max-width: 740px) {
+  .joyride { order: 3; margin: 18px 0 0; height: 60px; }
+  .joyride [data-toy=drifter] { left: 2%; }
+  .joyride [data-toy=wobbleriders] { right: 3%; }
+  #finder [data-toy=snowpark] { right: 2%; bottom: -35px; width: 68px; }
+  #studio { padding-bottom: 106px; }
+  #contact [data-toy=cast] { left: 2%; }
+  #contact [data-toy=foldport] { top: -65px; right: 3%; }
+  #contact { padding-top: 70px; }
+}
+
+[data-toy=drifter] .toy-art { clip-path: inset(0 0 5%); }
+@media (prefers-reduced-motion: reduce) {
+  [data-toy].touched .toy-art { rotate: -12deg; filter: drop-shadow(0 0 6px #ffa525); }
+}

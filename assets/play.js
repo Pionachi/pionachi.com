@@ -36,54 +36,10 @@
     });
   }
 
-  document.addEventListener("arcade-note", event => chime(...event.detail));
-  const hunt = $("#hunt");
-  const puzzle = $("#puzzle");
-  const collection = $("#collection");
-  const prizes = [...hunt.querySelectorAll("li")];
-  const found = new Set();
-  let noticeTimer;
-  function updateCollection() {
-    const score = found.size + "/" + prizes.length;
-    $("#collection span").textContent = score;
-    collection.setAttribute("aria-label", "Golden shell hunt, " + score + " found");
-    $(".progress").textContent = found.size === prizes.length
-      ? "You found every golden shell!" : score + " found. Follow the clues to find the rest.";
-    for (const li of prizes) {
-      li.classList.toggle("found", found.has(li.dataset.prize));
-      li.querySelector("small").textContent = li.classList.contains("found") ? "Found" : "";
-    }
-  }
-  function collect(key) {
-    if (found.has(key)) return;
-    found.add(key);
-    updateCollection();
-    chime(523, 659, 784, 1047);
-    if (puzzle.open) {
-      $("#notice").textContent = "";
-      return;
-    }
-    $("#notice").textContent = found.size === prizes.length
-      ? "All golden shells collected!" : "Golden shell found!  " + $("#collection span").textContent;
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => $("#notice").textContent = "", 2400);
-  }
-  prizes.forEach(li => li.append(document.createElement("small")));
-  updateCollection();
-  collection.hidden = false;
-  collection.onclick = () => hunt.showModal();
-  hunt.querySelectorAll("a").forEach(link => link.onclick = () => hunt.close());
+  document.addEventListener("toy-note", event => chime(...event.detail));
   document.querySelectorAll("dialog").forEach(dialog => {
     dialog.querySelector(".close").onclick = () => dialog.close();
   });
-  document.querySelectorAll("[data-shell]").forEach(button => {
-    button.hidden = false;
-    button.onclick = () => {
-      collect(button.dataset.shell);
-      button.hidden = true;
-    };
-  });
-
   const snail = $(".snail");
   const scene = $(".scene");
   const glints = $(".glints");
@@ -97,80 +53,29 @@
       {duration: 640, easing: "ease-out"}).onfinish = () => star.remove();
   }
   const pupil = $(".pupil");
-  const pieces = [...scene.querySelectorAll(".piece")];
-  const played = new Set();
-  const message = $(".toy-message");
-  let messageTimer;
-  function say(text) {
-    clearTimeout(messageTimer);
-    message.textContent = text;
-    messageTimer = setTimeout(() => message.textContent = "", 2600);
+  const accessories = [
+    "",
+    '<path fill="#188666" d="M-8 8 Q-18-83 89-104Q60-76 8 9Z"/><path fill="#84ce51" d="M0-22Q-105-6-115-110Q-18-123 0-22M6-39Q31-160 133-127Q118-43 6-39"/>',
+    '<path fill="#fa6d68" stroke="#c84442" stroke-width="7" d="M0-28Q-162-163-125 4Q-120 84 0 0Q138 88 132 4Q149-162 0-28"/><circle fill="#ffa190" cy="-15" r="36"/>',
+    '<path fill="#8966e5" d="M-96 6L-28-176 92 6Q0 42-96 6Z"/><path d="M-68-43L38-74M-42-105L4-121" stroke="#ffc337" stroke-width="23"/><circle fill="#ff7d69" cx="-28" cy="-176" r="30"/>',
+    '<path fill="#ffcb32" stroke="#dc8320" stroke-width="9" d="M-96 15L-126-110-53-67 0-150 53-67 126-110 96 15Q0 39-96 15Z"/><path fill="#e55656" d="M0-80L25-45 0-10-25-45Z"/>',
+  ];
+  let outfit = 0;
+  function dress(n) {
+    outfit = n;
+    $("#outfit").innerHTML = accessories[n];
+    $(".dress").setAttribute(
+      "aria-label",
+      "Dress up the snail. Current look • " + ["Original", "Sprout", "Bow", "Party hat", "Crown"][n],
+    );
+    if (!reduced.matches) $(".snail svg").animate([{ scale: ".92" }, { scale: "1.04" }, { scale: "1" }], 310);
   }
-  function launchFlock() {
-    if (reduced.matches) return;
-    const flock = document.createElement("div");
-    flock.className = "flock";
-    flock.setAttribute("aria-hidden", "true");
-    scene.append(flock);
-    for (let i = 0; i < 6; i++) {
-      const bird = document.createElement("span");
-      bird.style.backgroundPosition = (i % 3) * 50 + "% " + Math.floor(i / 3) * 100 + "%";
-      flock.append(bird);
-      const y = 15 + (i % 3) * 15;
-      const flight = bird.animate([
-        {left: "15%", top: "68%", scale: ".2", opacity: 0, rotate: "-20deg"},
-        {left: "28%", top: y + "%", scale: "1", opacity: 1, rotate: "-12deg", offset: .34},
-        {left: "68%", top: y + 16 + "%", scale: "1.15", opacity: 1, rotate: "12deg", offset: .7},
-        {left: "103%", top: "0%", scale: ".7", opacity: 0, rotate: "-12deg"}
-      ], {delay: i * 190, duration: 1750, easing: "ease-in-out", fill: "both"});
-      if (i === 5) flight.onfinish = () => flock.remove();
-    }
-  }
-  pieces.forEach((toy, i) => {
-    let held, flight;
-    toy.onpointerdown = event => {
-      if (!event.isPrimary || event.button !== 0 || reduced.matches) return;
-      flight?.cancel();
-      held = {x: event.clientX, y: event.clientY};
-      toy.setPointerCapture(event.pointerId);
-    };
-    toy.onpointermove = event => {
-      if (!held || !event.isPrimary) return;
-      const limit = scene.clientWidth * .24;
-      const clamp = value => Math.max(-limit, Math.min(limit, value));
-      toy.style.translate = clamp(event.clientX - held.x) + "px " + clamp(event.clientY - held.y) + "px";
-    };
-    toy.onpointercancel = () => {
-      held = null;
-      toy.style.translate = "";
-    };
-    toy.onpointerup = () => { held = null; };
-    toy.onclick = () => {
-      const origin = toy.style.translate || "0px 0px";
-      toy.style.translate = "";
-      if (!reduced.matches) {
-        flight?.cancel();
-        flight = toy.animate([
-          {translate: origin, scale: "1", rotate: "0deg"},
-          {translate: "0 -60%", scale: "1.22", rotate: "215deg", offset: .46},
-          {translate: "0 9%", scale: ".91", rotate: "365deg", offset: .79},
-          {translate: "0 0", scale: "1", rotate: "360deg"}
-        ], {duration: 680, easing: "ease-out"});
-      }
-      played.add(toy);
-      toy.classList.add("played");
-      chime([659, 523, 784][i]);
-      if (played.size === pieces.length) {
-        chime(784, 988, 1047);
-        played.clear();
-        pieces.forEach(piece => piece.classList.remove("played"));
-        say("A whole flock!");
-        launchFlock();
-      } else {
-        say(played.size === 1 ? "Find the other two toys!" : "One more toy!");
-      }
-    };
-  });
+  $(".dress").hidden = false;
+  $(".dress").onclick = () => {
+    dress((outfit + 1) % accessories.length);
+    chime(523, 659 + outfit * 55);
+  };
+
   const hero = $(".hero");
   hero.addEventListener("pointermove", event => {
     if (reduced.matches || event.pointerType !== "mouse") return;
@@ -193,10 +98,7 @@
     pupil.style.translate = "";
   };
   snail.addEventListener("click", () => {
-    if (found.has("snail")) chime(440, 660);
-    collect("snail");
-    if (!played.size) say("Tap my three toys!");
-    else say(played.size === 1 ? "Two toys left!" : "One toy left!");
+    chime(440, 660);
     if (!reduced.matches) {
       for (let i = 0; i < 6; i++) spark(14 + i * 4, 74 - Math.sin(i * .65) * 19);
     }
@@ -329,129 +231,4 @@
   };
   showGame(1, 0);
   $("#finder").hidden = false;
-
-  const board = $(".board");
-  const advance = $(".advance");
-  const hint = $(".hint");
-  const outcome = $(".outcome");
-  const sides = ["up", "right", "down", "left"];
-  let level = 0;
-  let game;
-  function drawTile(pos) {
-    const tile = board.children[pos];
-    const exits = game.tiles[pos];
-    const fixed = exits.length === 1;
-    const label = !fixed ? "Track" : pos === game.start ? "Snail" : "Star";
-    const location = "Row " + (Math.floor(pos / game.size) + 1) + ", column " + (pos % game.size + 1);
-    tile.setAttribute("aria-label", location + ". " + label + ", " + exits.map(d => sides[d]).join(" and "));
-    // A quarter-circle links adjacent edges. Straight rails span opposite edges.
-    const straight = Math.abs(exits[0] - exits[1]) === 2;
-    const angle = fixed || straight || (exits[0] + 1) % 4 === exits[1] ? exits[0] : exits[1];
-    const d = fixed ? "M50 0V50" : straight ? "M50 0V100" : "M50 0A50 50 0 0 0 100 50";
-    tile.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
-      <g transform="rotate(${angle * 90} 50 50)" fill="none">
-        <path d="${d}" stroke="currentColor" stroke-width="29"/>
-        <path d="${d}" stroke="#fff" stroke-width="4" stroke-dasharray="8 7"/>
-      </g>
-    </svg>`;
-    if (pos === game.start) tile.innerHTML += '<img src="assets/logo.svg" alt="">';
-    if (pos === game.goal) tile.innerHTML += '<span aria-hidden="true">★</span>';
-  }
-
-  function rollToStar(path) {
-    const icon = board.querySelector("img");
-    const start = board.children[game.start].getBoundingClientRect();
-    const centers = path.map(pos => {
-      const tile = board.children[pos].getBoundingClientRect();
-      return [tile.x - start.x, tile.y - start.y];
-    });
-    const track = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    // Join the midpoints between tiles with a straight or a rounded turn.
-    let d = "M0 0";
-    for (let i = 1; i < centers.length; i++) {
-      const [x, y] = centers[i - 1];
-      const [nx, ny] = centers[i];
-      d += ` Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`;
-    }
-    track.setAttribute("d", d + " L" + centers.at(-1).join(" "));
-    const length = track.getTotalLength();
-    const frames = Array.from({length: path.length * 8 + 1}, (_, i) => {
-      const point = track.getPointAtLength(i * length / (path.length * 8));
-      return {transform: `translate(${point.x}px, ${point.y}px)`};
-    });
-    icon.animate(frames, {duration: path.length * 125, easing: "ease-in-out", delay: 160});
-  }
-
-  function updateBoard() {
-    const {path, solved} = game.trace();
-    [...board.children].forEach((tile, i) => {
-      tile.classList.toggle("joined", path.includes(i));
-      if (solved && tile.tagName === "BUTTON") tile.disabled = true;
-    });
-    advance.hidden = !solved;
-    hint.hidden = solved;
-    if (!solved) return;
-    if (!reduced.matches) rollToStar(path);
-    const final = level === SnailTrail.count - 1;
-    outcome.textContent = final ? "All three solved! Golden shell earned." : "You reached the star!";
-    advance.textContent = final ? "Play again" : "Next puzzle";
-    if (final && !found.has("trail")) {
-      collect("trail");
-      if (found.size === prizes.length) outcome.textContent = "You solved all three and found all four shells!";
-    } else {
-      chime(523, 659, 784);
-    }
-    advance.focus({preventScroll: true});
-  }
-
-  function loadLevel(index) {
-    level = index;
-    game = SnailTrail.create(level);
-    $(".level").textContent = `Puzzle ${level + 1} of ${SnailTrail.count}`;
-    board.style.setProperty("--size", game.size);
-    board.replaceChildren();
-    outcome.textContent = "";
-    game.tiles.forEach((exits, pos) => {
-      const fixed = exits.length === 1;
-      const tile = document.createElement(fixed ? "div" : "button");
-      if (fixed) {
-        tile.setAttribute("role", "img");
-      } else {
-        tile.onclick = () => {
-          game.rotate(pos);
-          drawTile(pos);
-          if (!reduced.matches) tile.firstElementChild.animate(
-            [{rotate: "-90deg"}, {rotate: "0deg"}], {duration: 155, easing: "ease-out"});
-          outcome.textContent = "";
-          chime(330 + 22 * (pos % 5));
-          updateBoard();
-        };
-      }
-      board.append(tile);
-      drawTile(pos);
-    });
-    updateBoard();
-  }
-  hint.onclick = () => {
-    const pos = game.hint();
-    drawTile(pos);
-    outcome.textContent = "Turned one tile along the route.";
-    if (!reduced.matches) board.children[pos].animate([{background: "#ffe181"}, {background: "#fff"}], 650);
-    updateBoard();
-  };
-  $(".restart").onclick = () => loadLevel(level);
-  advance.onclick = () => {
-    loadLevel((level + 1) % SnailTrail.count);
-    board.querySelector("button").focus({preventScroll: true});
-  };
-  function play() {
-    $("#notice").textContent = "";
-    hunt.close();
-    if (!game) loadLevel(0);
-    puzzle.showModal();
-    chime(392, 523);
-  }
-  $(".play-now").hidden = false;
-  $(".play-now").onclick = play;
-  $('[data-prize="trail"] button').onclick = play;
 })();
