@@ -16,10 +16,12 @@
   <link rel="stylesheet" href="assets/play.css">
   <link rel="stylesheet" href="assets/studio.css">
   <script defer src="assets/site.js"></script>
+  <script defer src="assets/previews.js"></script>
   <script defer src="assets/play.js"></script>
   <script defer src="assets/studio.js"></script>
   <link rel="stylesheet" href="assets/toys.css">
   <script defer src="assets/toys.js"></script>
+  <script defer src="assets/street.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -106,17 +108,19 @@
                 <path d="M150 626C-4 465 68 123 367 119Q570 118 642 320Q674 290 709 283L694 204A56 56 0 1 1 726 191L755 275L794 277L821 215A51 51 0 1 1 868 233L849 298C942 349 976 515 837 580C747 619 791 760 636 813L632 813A78 78 0 0 1 490 822H311A77 77 0 0 1 170 812C30 796 56 666 150 626Z"/>
               </clipPath>
             </defs>
-            <image id="snail-body" href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
-            <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
-            <use href="#eye" transform="translate(731 415)"/>
-            <g class="eyelid" transform="translate(731 415)">
-              <ellipse rx="69" ry="69" fill="url(#lid)"/>
-              <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
-            </g>
-            <use href="#eye" transform="translate(872 407) scale(.76 .84)"/>
-            <g class="eyelid" transform="translate(872 407) scale(.76 .84)">
-              <ellipse rx="69" ry="69" fill="url(#lid)"/>
-              <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
+            <g id="traveller">
+              <image id="snail-body" href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
+              <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
+              <use href="#eye" transform="translate(731 415)"/>
+              <g class="eyelid" transform="translate(731 415)">
+                <ellipse rx="69" ry="69" fill="url(#lid)"/>
+                <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
+              </g>
+              <use href="#eye" transform="translate(872 407) scale(.76 .84)"/>
+              <g class="eyelid" transform="translate(872 407) scale(.76 .84)">
+                <ellipse rx="69" ry="69" fill="url(#lid)"/>
+                <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
+              </g>
             </g>
           </svg>
         </button>
@@ -201,15 +205,15 @@
             <img src="assets/studio/workshop.webp" width="1080" height="720" loading="lazy" alt="Our snail rolls across a keyboard as a sparrow makes off with a key and a paper fox watches">
             <figcaption>Meanwhile, at Pionachi…</figcaption>
           </figure>
-          <figure class="postcard" hidden data-game="firstflight" data-note="How do you make a bird feel light? In First Flight, a tap sends you up. Let go and feel the glide." data-film="An owl glides across the snow before two birds fly through hoops in a park and a busy street.">
+          <figure class="postcard" hidden data-game="firstflight" data-note="How do you make a bird feel light? In First Flight, a tap sends you up. Let go and feel the glide.">
             <img src="assets/studio/firstflight.webp" width="1120" height="747" loading="lazy" alt="A little chaffinch above a flower-lined market street">
             <figcaption>First Flight</figcaption>
           </figure>
-          <figure class="postcard" data-game="cast" data-note="Can a shadow hold you up? Slide a paper cutout under two lamps. Its shadows become bridges for a little fox." data-film="Moving a paper cutout casts two shadows that let a little fox cross the stage." hidden>
+          <figure class="postcard" data-game="cast" data-note="Can a shadow hold you up? Slide a paper cutout under two lamps. Its shadows become bridges for a little fox." hidden>
             <img src="assets/studio/cast.webp" width="800" height="533" loading="lazy" alt="A paper fox on a little theatre stage under golden stars">
             <figcaption>CAST: Shadow Theatre</figcaption>
           </figure>
-          <figure class="postcard" data-game="vaultbreaker" data-note="Can you open a safe by ear? In Vault Breaker, a tiny click tells you when to stop turning the dial." data-film="Sliding blocks, steering a laser and matching a combination unlock a jade figurine." hidden>
+          <figure class="postcard" data-game="vaultbreaker" data-note="Can you open a safe by ear? In Vault Breaker, a tiny click tells you when to stop turning the dial." hidden>
             <img src="assets/studio/vaultbreaker.webp" width="1120" height="747" loading="lazy" alt="A masked thief listening closely to a golden safe dial">
             <figcaption>Vault Breaker</figcaption>
           </figure>
@@ -231,6 +235,29 @@
         </details>
       </div>
     </section>
+    <section id="village" class="wrap" aria-labelledby="outing" hidden>
+      <h2 id="outing">A stroll through Pionachi<span>.</span></h2>
+      <p>Pick a building. Our driver knows the way.</p>
+      <div class="street">
+        <img width="2172" height="724" loading="lazy" alt="A paint shop, a post office and a shadow theatre along a little mountain road">
+        <div class="stops" role="group" aria-label="Visit a building">
+          <button data-stop="colorville"><span>Paint shop</span></button>
+          <button data-stop="foldport"><span>Post office</span></button>
+          <button data-stop="cast"><span>Theatre</span></button>
+        </div>
+        <svg class="driver" viewBox="0 0 1000 951" aria-hidden="true"><use href="#traveller"/></svg>
+      </div>
+      <div class="travelogue" role="status" aria-atomic="true">
+        <p></p>
+        <a></a>
+      </div>
+      <button class="street-light"></button>
+      <button class="souvenir" hidden>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
+        Save my postcard
+      </button>
+      <span class="save-note" role="status"></span>
+    </section>
     <section id="contact">
       <div class="hills" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap">
@@ -242,12 +269,6 @@
       </div>
     </section>
   </main>
-  <dialog id="cinema" aria-labelledby="film-title">
-    <button class="close" aria-label="Close clip"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
-    <video playsinline controls muted preload="none" aria-describedby="film-description"></video>
-    <p id="film-description" class="sr-only"></p>
-    <a id="film-title"></a>
-  </dialog>
   <dialog id="viewer" aria-label="Gameplay screenshots">
     <button class="close" aria-label="Close screenshots"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
     <img alt="">

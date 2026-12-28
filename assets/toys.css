@@ -79,3 +79,37 @@
 @media (prefers-reduced-motion: reduce) {
   [data-toy].touched .toy-art { rotate: -12deg; filter: drop-shadow(0 0 6px #ffa525); }
 }
+
+.sr-only { position: absolute; height: 1px; width: 1px; clip-path: inset(50%); overflow: hidden; }
+#cinema {
+  width: fit-content; max-width: 96vw; max-height: 98dvh; padding: 10px; background: #103b3d; color: white;
+  text-align: center; border: none; border-radius: 28px; overscroll-behavior: contain;
+}
+#cinema video { display: block; height: min(80dvh,155vw); max-width: 90vw; aspect-ratio: 9/16; border-radius: 21px; background: #071e1d; }
+#cinema .close {
+  position: absolute; z-index: 1; right: 15px; top: 15px; width: 44px; height: 44px;
+  background: white; color: #164f50; border-radius: 50%; font: 25px sans-serif;
+}
+#film-title { display: block; padding: 11px 0 3px; font: 500 18px var(--display); text-decoration: none; }
+#film-title[href]:hover { text-decoration: underline; }
+#cinema::backdrop { background: #0b383bbd; }
+body:has(#cinema[open]) { overflow: hidden; }
+.featured-game {
+  padding: clamp(24px, 4vw, 58px); margin: 22px 0 32px; border-radius: 32px;
+  background: radial-gradient(ellipse 80% 170% at 0% 0%, color-mix(in srgb,var(--wash) 52%,var(--card)), var(--card));
+  gap: clamp(28px, 4vw, 64px);
+}
+.night .featured-game { background: linear-gradient(125deg, color-mix(in srgb,var(--wash) 18%,var(--card)),var(--card)); }
+.game-preview { font: 600 17px var(--display); min-height: 44px; padding-inline: 6px; white-space: pre; }
+.game-preview:hover { text-decoration: underline; text-underline-offset: 5px; }
+@media (max-width: 740px) {
+  .featured-game { gap: 22px; margin-block: 14px 22px; }
+  .featured-game .game-icon { width: 96px; height: 96px; }
+  .featured-game .game-tagline { font-size: 17px; margin-bottom: 14px; }
+  .featured-game .store-button { font-size: 16px; padding: 14px 18px; }
+}
+.toy-fx .skid {
+  height: 9px; border-block: 3px solid #465165; border-radius: 2px;
+}
+#games .shelf-header h2 path { stroke: var(--shell, #ffaf24); }
+#finder h2 span, #studio h2 span, #outing span { color: var(--shell, var(--gold)); }

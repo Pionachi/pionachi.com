@@ -1,4 +1,4 @@
-// The illustrated postcards, game shelf and finder share one on-demand video player.
+// Studio mail and the illustrated postcard album.
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const mail = document.querySelector(".mail-note");
@@ -25,9 +25,6 @@
   const dots = document.querySelector(".album-dots");
   const note = document.querySelector(".studio-notes .note");
   const watch = deck.querySelector(".watch");
-  const cinema = document.querySelector("#cinema");
-  const film = cinema.querySelector("video");
-  const title = cinema.querySelector("a");
   let current = 0;
   const workshop = deck.querySelector(".workshop");
   const lights = deck.querySelector(".lights");
@@ -50,39 +47,15 @@
   }
   document.addEventListener("studio-light", lightWorkshop);
 
-  function playClip(slug) {
-    const card = cards.find(item => item.dataset.game === slug);
-    title.textContent = card.querySelector("figcaption").textContent + " ↗";
-    title.href = `/g/${slug}/?stay`;
-    cinema.querySelector("p").textContent = card.dataset.film;
-    film.src = `assets/studio/${slug}.mp4`;
-    cinema.showModal();
-    film.play().catch(() => { /* The native Play button remains available. */ });
-  }
-  cinema.addEventListener("close", () => {
-    film.pause();
-    film.removeAttribute("src");
-    film.load();
-  });
-  document.querySelector(".watch-preview").onclick = event => playClip(event.currentTarget.dataset.game);
-  watch.onclick = () => playClip(cards[current].dataset.game);
+  document.querySelector(".watch-preview").onclick = event => previews.show(event.currentTarget.dataset.game);
+  watch.onclick = () => previews.show(cards[current].dataset.game);
 
   cards.forEach((card, index) => {
-    const {game} = card.dataset;
     const name = card.querySelector("figcaption").textContent;
     const dot = document.createElement("button");
     dot.setAttribute("aria-label", card === workshop ? "Show the studio" : "Show " + name);
     dot.onclick = () => show(index);
     dots.append(dot);
-    const shelfItem = game && document.querySelector(`.shelf a[href="/g/${game}/?stay"]`);
-    if (shelfItem) {
-      const button = document.createElement("button");
-      button.className = "clip-button";
-      button.setAttribute("aria-label", "Watch " + name + " clip");
-      button.append(watch.querySelector("svg").cloneNode(true));
-      button.onclick = () => playClip(game);
-      shelfItem.after(button);
-    }
     card.hidden = false;
   });
 

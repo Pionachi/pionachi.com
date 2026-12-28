@@ -28,8 +28,8 @@
 
   const paint = ["#f47d6a", "#9981de", "#2ab59d", "#55a3ea", "#ffb837"];
   let color = 0;
-  function repaint() {
-    const index = color++ % paint.length;
+  function repaint(index = color % paint.length) {
+    color = index + 1;
     const shade = paint[index];
     const stroke = document.querySelector("#welcome path");
     if (stroke) {
@@ -42,11 +42,19 @@
         body.setAttribute("filter", "url(#repaint)");
       }
       stroke.style.fill = shade;
+      document.documentElement.style.setProperty("--shell", shade);
+      try { sessionStorage.setItem("snail-color", String(index)); } catch { /* Page only */ }
       document.querySelectorAll(".trail circle").forEach((dot) => (dot.style.fill = shade));
     } else {
       icon.style.boxShadow = "0 0 0 6px " + shade + ", 0 12px 28px " + shade + "55";
       document.querySelector(".game-hero h1").style.textDecoration = "underline 5px " + shade;
     }
+  }
+  if (!icon) {
+    try {
+      const saved = sessionStorage.getItem("snail-color");
+      if (saved !== null && paint[Number(saved)]) repaint(Number(saved));
+    } catch { /* Use the original gold. */ }
   }
 
   function react(button) {
@@ -110,8 +118,11 @@
         if (type === "heart") p.textContent = "♥";
         animate(
           p,
-          [pose(0, 0, 0, 0.35, 0), pose(dx * 0.7, dy, 90), pose(dx, dy + distance * 0.64, 200, 0.55, 0)],
-          730,
+          type === "coin" ? [
+            pose(0, 0, 0, .25, 0), pose(dx * .65, dy, 90), pose(dx, 50, 180),
+            pose(dx * 1.12, 5, 250), pose(dx * 1.25, 50, 300), pose(dx * 1.4, 32, 360, .7, 0),
+          ] : [pose(0, 0, 0, 0.35, 0), pose(dx * 0.7, dy, 90), pose(dx, dy + distance * 0.64, 200, 0.55, 0)],
+          type === "coin" ? 1450 : 730,
           i * 24,
         );
       }
@@ -122,12 +133,23 @@
     switch (name) {
       case "firstflight": {
         pop();
+        const perch = document.querySelector("#welcome, .game-hero h1")?.getBoundingClientRect();
         const direction = x > width / 2 ? -1 : 1;
         for (let i = 0; i < 6; i++) {
           const bird = particle("flock-bird", size * (0.6 + (i % 3) * 0.15));
           bird.style.backgroundPosition = (i % 3) * 50 + "% " + Math.floor(i / 3) * 100 + "%";
           const dx = direction * reach,
             dy = ((i % 3) - 1) * size;
+          if (i === 0 && perch) {
+            const px = perch.right - size * .46 - x;
+            const py = perch.top + scrollY - size * .2 - y;
+            animate(bird, [
+              pose(0, 0, 0, .2, 0), pose(px * .56, py - size, -15),
+              pose(px, py), pose(px, py, 12), pose(px, py),
+              pose(px + direction * size, py - size, 8, .55, 0),
+            ], 2560);
+            continue;
+          }
           animate(
             bird,
             [
@@ -151,6 +173,15 @@
       }
       case "paperflock": {
         const dx = x > width / 2 ? -reach * 0.62 : reach * 0.62;
+        for (let i = 0; i < 3; i++) {
+          const friend = particle("toy-art", size * (.42 + i * .09));
+          friend.style.setProperty("--cell", toys[name][0]);
+          friend.style.filter = "hue-rotate(" + (i + 1) * 75 + "deg)";
+          animate(friend, [
+            pose(0, 0, 0, .2, 0), pose(dx * .7, -size * (1 + i * .5), -6),
+            pose(dx * 1.4, -size * (.4 + i * .6), 10), pose(dx * 2, -size * 2.5, -16, .5, 0),
+          ], 1840, i * 185);
+        }
         travel(
           [
             pose(0, 0),
@@ -182,12 +213,18 @@
           const dx = track ? box.left + (point.x * box.width) / 1000 - x : (pct - start) * width;
           const dy = track ? box.top + scrollY + (point.y * box.height) / 75 - y : 0;
           const jump = bike ? Math.max(0, Math.sin((t - 0.11) * Math.PI * 1.8)) : 0;
-          const tilt = bike ? jump * 27 : Math.sin(t * 4 * Math.PI) * 8;
+          const tilt = bike ? jump * 27 - 360 * Math.min(1, Math.max(0, (t - .19) / .39)) : Math.sin(t * 4 * Math.PI) * 12;
           const alpha = Math.min(1, Math.min(pct, 1 - pct) * 16);
           const frame = pose(dx, dy - jump * size * 0.92, tilt, 1, alpha);
           if (bike) frame.transform += " scaleX(-1)";
           frame.offset = t;
           frames.push(frame);
+          if (!bike && i % 3 === 0 && pct > .1 && pct < .92) {
+            const tracks = particle("skid", size * .38, x + dx, y + dy + size * .22);
+            animate(tracks, [{opacity: 0}, {opacity: .45}, {opacity: 0}], 730,
+              // Invert the car's acceleration so the tracks appear behind it.
+              (t < .5 ? Math.sqrt(t / 2) : 1 - Math.sqrt((1 - t) / 2)) * 1460);
+          }
         }
         // Fade the wrap between road edges to avoid a streak across the page.
         const seam = frames.findIndex((_, i) => (bike ? start - i / 100 < 0 : start + i / 100 >= 1));
@@ -197,6 +234,16 @@
         break;
       }
       case "snowpark": {
+        const title = document.querySelector("#pace-title, .game-hero h1")?.getBoundingClientRect();
+        if (title) {
+          const edge = title.top + scrollY;
+          for (let i = 0; i < 18; i++) {
+            const flake = particle("snow", 6 + Math.random() * 7, title.left + Math.random() * title.width, edge);
+            animate(flake, [
+              pose(-22, -140, 0, .5, 0), pose(15, -84), pose(0, 5), pose(0, 5), pose(22, 94, 0, .8, 0),
+            ], 1900, Math.random() * 570);
+          }
+        }
         const dx = x > width / 2 ? -reach * 0.9 : reach * 0.9;
         const glide = [
           pose(0, 0),
@@ -227,6 +274,12 @@
       case "cast": {
         const shadow = particle("toy-art shadow-fox", size);
         shadow.style.setProperty("--cell", toys.cast[0]);
+        const follow = event => {
+          const offset = Math.max(-1, Math.min(1, (event.clientX - x) / size));
+          shadow.style.translate = `calc(-50% + ${offset * size * .8}px) -50%`;
+          shadow.style.rotate = offset * 25 + "deg";
+        };
+        window.addEventListener("pointermove", follow, {passive: true});
         animate(
           shadow,
           [
@@ -235,19 +288,22 @@
             pose(size * 0.76, 0, 21, 1.25, 0.22),
             pose(0, 0, 0, 1, 0),
           ],
-          1400,
+          2360,
         );
+        running.at(-1).finally(() => window.removeEventListener("pointermove", follow)).catch(() => {});
         animate(art, [pose(0, 0), pose(0, -15, -12), pose(0, 0, 9), pose(0, -4, -5), pose(0, 0)], 1160);
         break;
       }
       case "foldport": {
-        const dx = x > width / 2 ? -reach * 0.55 : reach * 0.55;
+        const inbox = document.querySelector("#contact .button")?.getBoundingClientRect();
+        const dx = inbox ? inbox.left + inbox.width / 2 - x : (x > width / 2 ? -reach : reach);
+        const dy = inbox ? inbox.top + scrollY - y : -55;
         travel(
           [
             pose(0, 0),
             pose(dx * 0.2, -60, -20),
-            pose(dx, -116, -8, 0.7),
-            pose(dx * 1.6, -55, -36, 0.2, 0),
+            pose(dx * .8, -62, -8, 0.7),
+            pose(dx, dy, -36, 0.2, 0),
             pose(16, 30, 24, 0.4, 0),
             pose(0, 0),
           ],

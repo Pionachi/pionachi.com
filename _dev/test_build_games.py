@@ -256,10 +256,37 @@ class GamePage(unittest.TestCase):
         for slug in [*toys, "stacktwist"]:
             with self.subTest(slug=slug):
                 html = bg.render_game_page(make_game(slug=slug), {slug: NO_ASSETS})
-                for asset in ("toys.js", "toys.css"):
+                for asset in ("toys.js", "toys.css", "previews.js"):
                     self.assertEqual(f"/assets/{asset}" in html, slug in toys)
                 self.assertIn(f'href="{PLAY}"', html)
 
+    def test_featured_previews_have_media(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        home = (root / "index.html").read_text()
+        shelf = home.split('<ul class="shelf">')[1].split("</ul>")[0]
+        covers = set(re.findall(r'href="/g/([a-z]+)/', shelf))
+        media = root / "assets" / "studio"
+        for slug in bg.TOY_GAMES:
+            with self.subTest(slug=slug):
+                if slug == "drifter":
+                    self.assertTrue((root / "g/drifter/shot-2.webp").is_file())
+                    continue
+                self.assertTrue((media / (slug + ".mp4")).is_file())
+                self.assertTrue((media / (slug + "-poster.webp")).is_file())
+                if slug in covers:
+                    self.assertTrue((media / (slug + "-peek.mp4")).is_file())
+
+    def test_village_stops_link_to_published_games(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        home = (root / "index.html").read_text()
+        stops = re.findall(r'data-stop="([a-z]+)"', home)
+        self.assertEqual(set(stops), {"colorville", "foldport", "cast"})
+        for stop in stops:
+            self.assertTrue((root / "g" / stop / "index.html").is_file())
+        for art in ("street.webp", "street-night.webp"):
+            self.assertTrue((root / "assets" / "studio" / art).is_file())
 
     def test_page_escapes_title_and_text(self):
         html = bg.render_game_page(make_game(full="<script>alert(1)</script>"), {"stacktwist": NO_ASSETS})

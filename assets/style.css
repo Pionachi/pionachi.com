@@ -189,6 +189,9 @@ body:has(.gallery[open]) { overflow: hidden; }
 .center img { width: 72px; height: 72px; margin: 0 auto 18px; }
 .center h1 { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; margin: 0 0 8px; }
 .center p { color: var(--muted); margin: 0 0 28px; }
+.lost { padding-block: clamp(26px, 8vh, 96px); }
+.lost svg { width: min(470px, 94%, 58vh); margin: 0 auto 12px; }
+.lost .back-link { display: block; width: fit-content; margin-inline: auto; padding: 10px; }
 
 .game-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 28px 14px; }
 .game-tools input, .game-tools select { background: white; border: 1px solid #aec6be; min-height: 52px; padding: 10px 18px; border-radius: 18px; }

@@ -102,18 +102,25 @@
   ];
   const replies = ["Back to basics.", "I’m growing on you.", "Black tie optional.", "Did someone say cake?", "Your Slowness."];
   let outfit = 0;
-  function dress(n) {
+  function dress(n, animate = true) {
     outfit = n;
     $("#outfit").innerHTML = accessories[n];
     $(".dress").setAttribute(
       "aria-label",
       "Dress up the snail. Current look • " + ["Original", "Sprout", "Bow", "Party hat", "Crown"][n],
     );
-    if (!reduced.matches) $(".snail svg").animate([{ scale: ".92" }, { scale: "1.04" }, { scale: "1" }], 310);
+    if (animate && !reduced.matches) $(".snail svg").animate([{ scale: ".92" }, { scale: "1.04" }, { scale: "1" }], 310);
   }
+  try {
+    const saved = Number(sessionStorage.getItem("snail-outfit"));
+    if (accessories[saved] && Number.isInteger(saved)) dress(saved, false);
+    if (sessionStorage.getItem("snail-met")) say("You’re back! I’ve moved three centimeters.");
+    sessionStorage.setItem("snail-met", "yes");
+  } catch { /* Keep the current look on this page. */ }
   $(".dress").hidden = false;
   $(".dress").onclick = () => {
     dress((outfit + 1) % accessories.length);
+    try { sessionStorage.setItem("snail-outfit", String(outfit)); } catch { /* Page only */ }
     say(replies[outfit]);
     chime(523, 659 + outfit * 55);
   };
@@ -224,7 +231,7 @@
     if (!["firstflight", "vaultbreaker"].includes(id)) frames.push(frames.shift());
     const preview = $(".watch-preview");
     preview.dataset.game = id;
-    preview.hidden = !document.querySelector(`.postcard[data-game="${id}"]`);
+    preview.hidden = !previews.has(id);
     const title = document.createElement("a");
     title.href = `/g/${id}/?stay`;
     title.textContent = name;

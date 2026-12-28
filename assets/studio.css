@@ -54,12 +54,6 @@
 .album-dots button { width: 31px; }
 .album-dots button::before { content: ""; width: 9px; height: 9px; border-radius: 8px; background: #164f5044; transition: width .24s; }
 .album-dots [aria-pressed=true]::before { width: 24px; background: var(--ink); }
-.sr-only { position: absolute; height: 1px; width: 1px; clip-path: inset(50%); overflow: hidden; }
-#cinema { width: fit-content; max-width: 96vw; max-height: 98dvh; padding: 10px; background: #103b3d; color: white; }
-#cinema video { display: block; height: min(80dvh,155vw); max-width: 90vw; aspect-ratio: 9/16; border-radius: 21px; background: #071e1d; }
-#cinema .close { z-index: 1; right: 15px; top: 15px; background: #fff; color: var(--ink); }
-#film-title { display: block; padding: 11px 0 3px; font: 500 18px var(--display); text-decoration: none; }
-#film-title:hover { text-decoration: underline; }
 @media (max-width: 980px) {
   #studio { column-gap: 6%; }
   .watch-preview { margin-right: 8px; }
@@ -196,4 +190,53 @@
     65% { transform: translate(-14px,-32px); opacity: .5; }
   }
   .to-top:hover { transform: translateY(-3px); }
+}
+
+.shelf .cover-peek {
+  position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 1; border-radius: 22%;
+  object-fit: cover; pointer-events: none; box-shadow: 0 5px 12px #0b383b25;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover-peek { animation: peek .25s ease-out; }
+  @keyframes peek { from { opacity: 0; scale: .93; } }
+}
+
+/* The street is a single panorama. Each building and its label share a button. */
+#village { text-align: center; padding: 10px 0 clamp(108px,9vw,138px); }
+#village > p { margin: 12px 0 28px; color: var(--muted); }
+.street { position: relative; isolation: isolate; padding-bottom: 32px; }
+.street img { width: 100%; border-radius: clamp(18px,3vw,38px); box-shadow: 0 8px 0 #12353512; }
+.stops { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,1fr); }
+.stops button { display: flex; align-items: end; justify-content: center; border-radius: 24px; touch-action: manipulation; }
+.stops span {
+  background: var(--card); color: var(--ink); padding: 12px clamp(9px,2vw,26px); min-height: 44px;
+  font: 600 clamp(14px,1.7vw,20px)/1.25 var(--display); border-radius: 36px;
+  box-shadow: 0 4px 0 #143f4026,0 3px 19px #1b342e16; transition: transform .2s ease;
+}
+.stops button:is(:hover,:focus-visible) span { transform: translateY(-4px); }
+.stops [aria-pressed=true] span { background: var(--gold); color: #133f40; box-shadow: 0 4px 0 #d78d1f; }
+.driver {
+  position: absolute; bottom: calc(32px + (100% - 32px) * .085); translate: -50% 0;
+  width: 13%; pointer-events: none; overflow: visible; filter: drop-shadow(0 4px 3px #51200060);
+  transition: left .76s cubic-bezier(.36,.08,.3,1.12);
+}
+.travelogue { display: flex; align-items: center; justify-content: center; gap: 1.25em; margin-top: 30px; }
+.travelogue p { margin: 0; font: 500 clamp(19px,2vw,24px)/1.22 var(--display); text-wrap: balance; }
+.travelogue a { font-weight: 800; white-space: nowrap; padding-block: 10px; }
+.street-light, .souvenir { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 800; font-size: clamp(14px, 3.8vw, 16px); min-height: 44px; vertical-align: middle; margin-inline: clamp(4px, 1vw, 12px); }
+.street-light:hover, .souvenir:hover { text-decoration: underline; }
+.save-note { display: block; }
+@media (max-width: 800px) {
+  .travelogue { flex-direction: column; gap: 0; margin-top: 24px; }
+  .travelogue p { min-height: 2.45em; display: grid; align-items: center; }
+  .driver { width: 16%; }
+}
+@media (max-width: 550px) {
+  #village { width: 96%; padding-top: 0; }
+  #village h2 { font-size: clamp(23px,6.4vw,36px); }
+  #village > p { margin: 8px auto 18px; font-size: 16px; max-width: 90%; text-wrap: balance; }
+  .street { padding-bottom: 42px; }
+  .stops span { padding-inline: 10px; }
+  .driver { bottom: calc(42px + (100% - 42px) * .085); width: 18%; }
+  .travelogue p { max-width: 92%; }
 }

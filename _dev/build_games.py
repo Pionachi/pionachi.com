@@ -241,6 +241,7 @@ def _head(title: str, description: str, path: str, og_image: str | None, script:
     if path.rstrip("/").split("/")[-1] in TOY_GAMES:
         toys = """
   <link rel="stylesheet" href="/assets/toys.css">
+  <script defer src="/assets/previews.js"></script>
   <script defer src="/assets/toys.js"></script>"""
     og = ""
     if og_image:
