@@ -126,6 +126,44 @@
   };
 
   const hero = $(".hero");
+  const paintLines = ["Strawberry speedster!", "I’m a grape on wheels.", "Mint condition.", "Do I look like the ocean?", "Back to buttercup."];
+  const toyLines = {
+    firstflight: ["I’d fly too, but the parking’s great down here.", "Save me a window seat!"],
+    paperflock: ["One sheet. Two wings. Show-off.", "I tried origami. I made a crumple."],
+    colorville: paintLines,
+  };
+  const reactions = {};
+  document.addEventListener("toy-play", ({detail: toy}) => {
+    if (!toyLines[toy]) return;
+    const index = toy === "colorville" ? Number(scene.dataset.paint) : reactions[toy] || 0;
+    say(toyLines[toy][index]);
+    reactions[toy] = (index + 1) % toyLines[toy].length;
+    if (reduced.matches) return;
+    // The snail ducks when the paper crane swoops overhead.
+    if (toy === "paperflock") snail.animate([
+      {transform: "none"}, {transform: "scale(1.06,.78) rotate(-6deg)"},
+      {transform: "scale(.96,1.05)"}, {transform: "none"},
+    ], {delay: 470, duration: 950, easing: "ease-in-out"});
+    if (toy === "firstflight") {
+      pupil.animate([{translate:"0 -9px"}, {translate:"-12px -6px"}, {translate:"-12px -6px"}, {}], 2360);
+    }
+  });
+
+  // A plain click on the home logo while already at the top rings the snail's bell.
+  const greetings = ["That’s me up there!", "Yes, I do my own stunts.", "Okay, one little wheelie."];
+  let bells = 0;
+  $(".brand").addEventListener("click", event => {
+    if (scrollY > 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    say(greetings[bells++ % greetings.length]);
+    chime(784, 1047);
+    if (bells % greetings.length || reduced.matches) return;
+    snail.animate([
+      {transform:"none"}, {transform:"rotate(-26deg) translateY(-10%)"},
+      {transform:"rotate(-21deg) translateY(-9%)"}, {transform:"rotate(4deg)"}, {transform:"none"},
+    ], {duration: 980, easing:"ease-in-out"});
+    for (let i = 0; i < 10; i++) spark(12 + i * 7, 72 + 7 * Math.sin(i));
+  });
   hero.addEventListener("pointermove", event => {
     if (reduced.matches || event.pointerType !== "mouse") return;
     const bounds = scene.getBoundingClientRect();

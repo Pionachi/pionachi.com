@@ -10,14 +10,39 @@
   let nextLetter = 0;
   let delivery, reset;
   const original = mail.textContent;
-  document.querySelector('[data-toy="foldport"]').addEventListener("click", () => {
+  function leaveNote(message, delay) {
     clearTimeout(delivery);
     clearTimeout(reset);
     delivery = setTimeout(() => {
-      mail.textContent = notes[nextLetter++ % notes.length];
+      mail.textContent = message;
       if (!reduced.matches) mail.animate([{opacity: 0, translate: "0 8px"}, {opacity: 1, translate: "0 0"}], 260);
       reset = setTimeout(() => mail.textContent = original, 5800);
-    }, reduced.matches ? 0 : 520);
+    }, reduced.matches ? 0 : delay);
+  }
+  document.querySelector('[data-toy="foldport"]').addEventListener("click", () => {
+    leaveNote(notes[nextLetter++ % notes.length], 520);
+  });
+
+  const replies = [
+    ["“One second! I’m coming down the stairs.”", "“Still on the same step. Lovely view.”"],
+    ["“Come in! Mind the checkered floor.”", "“I’d invite you upstairs, but I can only move forward.”"],
+    ["“Who’s there? Sorry, I thought we were doing a joke.”", "“The spare key’s under the eggshell.”"],
+  ];
+  document.querySelectorAll(".neighbors button").forEach((house, index) => {
+    let visit = 0;
+    let bedtime;
+    house.disabled = false;
+    house.onclick = () => {
+      const doorbell = [392, 523, 659][index];
+      document.dispatchEvent(new CustomEvent("toy-note", {detail: [doorbell, doorbell * 1.5]}));
+      leaveNote(replies[index][visit++ % replies[index].length], 130);
+      clearTimeout(bedtime);
+      house.classList.add("awake");
+      bedtime = setTimeout(() => house.classList.remove("awake"), 5000);
+      if (!reduced.matches) house.querySelector("svg").animate([
+        {rotate: "0deg"}, {rotate: "-7deg"}, {rotate: "6deg"}, {rotate: "0deg"},
+      ], {duration: 340, easing: "ease-out"});
+    };
   });
 
   const deck = document.querySelector(".deck");
@@ -122,4 +147,73 @@
     drag = null;
   };
   deck.ondragstart = event => event.preventDefault();
+})();
+
+// These are the studio's original three mascot pose sheets. Each sheet is a 3 × 2 grid.
+(() => {
+  const dialog = document.querySelector("#auditions");
+  if (!dialog.showModal) return;
+  const takes = {
+    snail: [
+      ["Grinning", "My own transport? Yes. And my own home."],
+      ["Speeding", "That’s me at full lettuce."],
+      ["Hiding in the shell", "Can we do the interview through the letterbox?"],
+      ["Celebrating", "I got the part! Do the wheels come with it?"],
+      ["Wide-eyed", "They said this was a running role."],
+      ["Puzzled", "It was the last piece. I was sitting on it."],
+    ],
+    pawn: [
+      ["Winking", "I can play any part. Except the horse."],
+      ["Crossing the finish line", "Two squares on my first move. A personal best."],
+      ["Wearing a crown", "I’ve had a promotion."],
+      ["Almost tipping over", "Somebody bumped the table."],
+      ["Sleeping", "Wake me when it’s my turn."],
+      ["Under confetti", "I made it to the other side!"],
+    ],
+    chick: [
+      ["Hatching", "Sorry I’m late. The door was stuck."],
+      ["Jumping", "That was a flight. A short one."],
+      ["Waving", "I brought my own hat."],
+      ["Losing the hat", "Has anybody seen my hat?"],
+      ["Singing", "I can do the soundtrack too."],
+      ["Dancing", "Left foot, right foot, tiny little spin."],
+    ],
+  };
+  const open = document.querySelector(".meet-cast");
+  const candidates = [...dialog.querySelectorAll("[data-actor]")];
+  const sheet = dialog.querySelector(".pose-sheet");
+  const line = dialog.querySelector(".audition-line");
+  const notes = [392, 494, 587, 659, 784, 988];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  function audition(actor) {
+    for (const candidate of candidates) candidate.setAttribute("aria-pressed", candidate === actor);
+    sheet.dataset.actor = actor.dataset.actor;
+    sheet.replaceChildren(...takes[actor.dataset.actor].map(([pose, words], index) => {
+      const button = document.createElement("button");
+      button.setAttribute("aria-label", actor.textContent + " • " + pose);
+      button.onclick = () => {
+        for (const picture of sheet.children) picture.setAttribute("aria-pressed", picture === button);
+        line.textContent = "“" + words + "”";
+        document.dispatchEvent(new CustomEvent("toy-note", {detail: [notes[index], notes[(index + 2) % 6]]}));
+        if (!reduced.matches) line.animate([{opacity: 0, translate: "0 -7px"}, {opacity: 1, translate: "0 0"}], 180);
+      };
+      return button;
+    }));
+    sheet.firstChild.click();
+  }
+  for (const button of candidates) button.onclick = () => audition(button);
+  open.hidden = false;
+  open.onclick = () => {
+    dialog.showModal();
+    if (!sheet.children.length) audition(candidates[0]);
+  };
+  dialog.addEventListener("keydown", event => {
+    if (!["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+    event.preventDefault();
+    const buttons = [...sheet.children];
+    const index = buttons.findIndex(button => button.getAttribute("aria-pressed") === "true");
+    const next = buttons[(index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
 })();

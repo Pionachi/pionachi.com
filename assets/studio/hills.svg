@@ -7,14 +7,6 @@
       <path fill="currentColor" d="M-4 0v-28q-34-2-24-57Q-16-143 0-143t28 58Q38-30 4-28V0Z"/>
       <path d="M0-15v-90m0 27-11-11M0-60l16-16M0-45l-16-16" opacity=".18" stroke="#7bdfbe" stroke-width="3" fill="none" stroke-linecap="round"/>
     </g>
-    <g id="hut">
-      <path fill="#0c3c4a" d="M-42 0v-62L0-105l42 43V0Z"/>
-      <rect x="22" y="-104" width="13" height="40" rx="2" fill="#0b3b4a"/>
-      <path d="M-50-60 -7-109Q0-117 7-109L50-60Q56-50 42-52L0-96-42-52Q-56-50-50-60" fill="#e87856"/>
-      <g fill="#ffd985"><circle cy="-68" r="9"/><rect x="-29" y="-42" width="18" height="21" rx="3"/><rect x="9" y="-42" width="18" height="21" rx="3"/></g>
-      <path d="M-20-44v25m38 0v-25M-31-32h60" stroke="#0c3c4a" stroke-width="3"/>
-      <path d="M25-111Q-6-116 3-134T-30-161" stroke="#b0eac7" opacity=".23" stroke-width="7" fill="none" stroke-linecap="round"/>
-    </g>
     <g id="stars" fill="#ffdc82">
       <circle cx="0" cy="0" r="2"/><circle cx="55" cy="-24" r="3"/><circle cx="-52" cy="-31" r="2"/><circle cx="31" cy="27" r="2"/>
     </g>
@@ -31,9 +23,6 @@
     <use xlink:href="#tree" transform="translate(1368 141) scale(.9)"/>
   </g>
   <path fill="#1a6564" d="M0 124Q153 82 330 174T710 234Q860 183 969 200Q1070 230 1231 159Q1356 81 1440 128V260H0Z"/>
-  <use xlink:href="#hut" transform="translate(256 194) scale(.85) rotate(8)"/>
-  <use xlink:href="#hut" transform="translate(1156 209) scale(.65) rotate(-7)"/>
-  <use xlink:href="#hut" transform="translate(1235 195) scale(1) rotate(-5)"/>
   <path fill="#0e4852" d="M0 182Q165 155 338 193T736 238Q956 266 1094 208Q1323 147 1440 176V260H0Z"/>
   <g color="#0a3a48">
     <use xlink:href="#fir" transform="translate(24 216) scale(1.58)"/>

@@ -223,8 +223,8 @@
 .travelogue { display: flex; align-items: center; justify-content: center; gap: 1.25em; margin-top: 30px; }
 .travelogue p { margin: 0; font: 500 clamp(19px,2vw,24px)/1.22 var(--display); text-wrap: balance; }
 .travelogue a { font-weight: 800; white-space: nowrap; padding-block: 10px; }
-.street-light, .souvenir { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 800; font-size: clamp(14px, 3.8vw, 16px); min-height: 44px; vertical-align: middle; margin-inline: clamp(4px, 1vw, 12px); }
-.street-light:hover, .souvenir:hover { text-decoration: underline; }
+.street-light, .weather, .souvenir { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 800; font-size: clamp(14px, 3.8vw, 16px); min-height: 44px; vertical-align: middle; margin-inline: clamp(4px, 1vw, 12px); }
+.street-light:hover, .weather:hover, .souvenir:hover { text-decoration: underline; }
 .save-note { display: block; }
 @media (max-width: 800px) {
   .travelogue { flex-direction: column; gap: 0; margin-top: 24px; }
@@ -239,4 +239,115 @@
   .stops span { padding-inline: 10px; }
   .driver { bottom: calc(42px + (100% - 42px) * .085); width: 18%; }
   .travelogue p { max-width: 92%; }
+}
+
+/* Mascot auditions */
+.meet-cast, .headshots, .candidates { display: inline-flex; align-items: center; }
+.meet-cast { margin-top: 14px; gap: 10px; min-height: 48px; font: 550 18px var(--display); }
+.meet-cast:hover { text-decoration: underline; text-underline-offset: 4px; }
+.headshots { padding-left: 10px; }
+.headshots i {
+  width: 43px; height: 43px; margin-left: -10px; border-radius: 50%; border: 2px solid white;
+  box-shadow: 0 3px 5px #1b332329; background-size: 300% 200%; transition: transform .24s;
+}
+.neighbors button:first-child i, .headshots i:first-child, .pose-sheet[data-actor=snail] { background-image: url(studio/snail-poses.webp); }
+.neighbors button:nth-child(2) i, .headshots i:nth-child(2), .pose-sheet[data-actor=pawn] { background-image: url(studio/pawn-poses.webp); }
+.neighbors button:last-child i, .headshots i:last-child, .pose-sheet[data-actor=chick] { background-image: url(studio/chick-poses.webp); }
+.headshots i:nth-child(2) { background-position: right top; translate: 0 -4px; }
+.headshots i:last-child { background-position: 50% top; }
+.meet-cast:is(:hover,:focus-visible) i:nth-child(odd) { transform: rotate(-9deg) translateY(-4px); }
+.meet-cast:is(:hover,:focus-visible) i:nth-child(2) { transform: rotate(10deg) translateY(-8px); }
+#auditions { width: min(94%, 580px); padding: 26px; }
+#auditions h2 { font-size: clamp(24px,4vw,36px); padding-inline: 29px; }
+#auditions p { text-wrap: balance; }
+.candidates { gap: 6px; margin: 5px 0 15px; }
+.candidates button {
+  border: 2px solid var(--line); border-radius: 32px; padding-inline: clamp(11px,3vw,22px);
+  min-height: 44px; font: 550 17px var(--display);
+}
+.candidates [aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #133f40; }
+.pose-sheet {
+  display: grid; grid-template-columns: repeat(3,1fr); aspect-ratio: 3/2; width: min(100%, 74dvh);
+  background-size: cover; border-radius: 22px; margin: auto; box-shadow: 0 2px 10px #22443e16;
+}
+.pose-sheet button { position: relative; border-radius: 18%; outline-offset: -4px; }
+.pose-sheet button:hover { background: #ffb63424; }
+.pose-sheet button[aria-pressed=true]::after {
+  content: ""; position: absolute; inset: 1%; border: 3px solid #de8821; border-radius: 15% 22% 15% 25%;
+  transform: rotate(-2deg); box-shadow: 0 0 0 2px #fffc;
+}
+#auditions .audition-line {
+  display: grid; place-items: center; min-height: 2.6em; margin: 14px 0 0;
+  font: 550 clamp(18px,2.2vw,23px)/1.25 var(--display);
+}
+@media (max-width: 540px) {
+  #auditions { padding: 26px 14px 12px; }
+  .meet-cast { font-size: 16px; gap: 7px; }
+  .headshots i { width: 38px; height: 38px; }
+}
+
+.street-effects {
+  position: absolute; inset: 0 0 auto; aspect-ratio: 3/1; overflow: hidden; pointer-events: none;
+  border-radius: clamp(18px,3vw,38px);
+}
+.street-effects .visitor {
+  position: absolute; width: 9%; aspect-ratio: 1; background: url(studio/toys.webp) 50% 0 / 300% 300% no-repeat;
+  filter: drop-shadow(0 4px 4px #38130948);
+}
+.visitor.colorville { left: 10%; top: 58%; }
+.visitor.foldport { left: 39%; top: 52%; background-position: 100% 100%; }
+.visitor.cast { left: 91%; top: 55%; background-position: 0 100%; }
+.winter .street-effects::before, .winter .street-effects::after {
+  content: ""; position: absolute; inset: -120px -35px 0; opacity: .8;
+  background-image: radial-gradient(circle at 15% 30%, white 1.5px, transparent 2.5px),
+    radial-gradient(circle at 46% 70%, white 1px, transparent 2px),
+    radial-gradient(circle at 87% 53%, white 2px, transparent 3px);
+  background-size: 124px 120px;
+}
+.winter .street-effects::after { background-size: 167px 120px; opacity: .52; left: 0; top: -150px; }
+.winter ~ .weather svg { color: #2586aa; }
+.night .winter ~ .weather svg { color: #b7e8ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .winter .street-effects::before, .winter .street-effects::after { animation: snowfall 3.2s linear infinite; }
+  .winter .street-effects::after { animation-duration: 5.3s; }
+  @keyframes snowfall {
+    45% { transform: translateX(15px) translateY(54px); }
+    100% { transform: translateY(120px); }
+  }
+}
+@media (max-width: 435px) {
+  .souvenir { display: flex; margin-inline: auto; }
+  .street-light, .weather { margin-inline: 10px; }
+  .weather, .street-light, .souvenir { font-size: 16px; }
+}
+
+/* The same three faces from the auditions live down by the mailbox. */
+.neighbors {
+  position: absolute; bottom: 0; left: 50%; translate: -50% 0; pointer-events: none;
+  width: min(100%, 1550px); height: clamp(100px, 18.055vw, 280px);
+}
+.neighbors button {
+  position: absolute; width: clamp(50px, 6.6%, 102px); aspect-ratio: 112/166; translate: -50% 0;
+  left: 18%; bottom: 26%; rotate: 7deg; border-radius: 48% 48% 8px 8px;
+  pointer-events: auto; color: #ffdc81; -webkit-tap-highlight-color: transparent;
+}
+.neighbors button:nth-child(2) { left: 78%; bottom: 19%; width: clamp(44px,5.5%,86px); rotate: -5deg; --roof: #eba445; }
+.neighbors button:last-child { left: 86%; bottom: 24%; width: clamp(52px,7.5%,116px); rotate: -6deg; }
+.neighbors svg { width: 100%; height: 100%; transform-origin: center bottom; transition: transform .25s, filter .3s; }
+.neighbors i {
+  position: absolute; width: clamp(38px,76%,64px); left: 50%; top: 30%; translate: -50% 0;
+  aspect-ratio: 1; background-size: 300% 200%; border-radius: 50%; border: 2px solid white;
+  opacity: 0; transition: opacity .18s, translate .36s cubic-bezier(.18,1.5,.34,1);
+}
+.neighbors button:nth-child(2) i { background-position: right top; }
+.neighbors button:last-child i { background-position: center top; }
+.neighbors button:is(:hover,:focus-visible) svg { transform: translateY(-5%); }
+.neighbors button:focus-visible { outline-color: white; }
+.neighbors button.awake svg { color: #fffbd3; filter: drop-shadow(0 0 9px #ffbd5677); }
+.neighbors .awake i { opacity: 1; translate: -50% -100%; }
+@media (max-width: 740px) {
+  #contact { padding-bottom: clamp(126px, 22vw, 162px); }
+  .neighbors button { bottom: 12%; }
+  .neighbors button:nth-child(2) { left: 50%; bottom: 5%; }
+  .neighbors button:last-child { left: 82%; bottom: 11%; }
 }

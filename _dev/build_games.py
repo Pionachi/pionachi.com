@@ -229,10 +229,19 @@ def description_html(text: str) -> str:
     return "\n".join(out)
 
 
-TOY_GAMES = {
-    "firstflight", "drifter", "foldport", "cast", "wobbleriders",
-    "snowpark", "vaultbreaker", "colorville", "paperflock",
+# Two ways to keep exploring each of the studio's featured games.
+NEXT_STOPS = {
+    "firstflight": (("paperflock", "Trade feathers for folds."), ("wobbleriders", "Fly with two wheels instead.")),
+    "drifter": (("snowpark", "Swap asphalt for snow."), ("wobbleriders", "Lose two wheels. Keep the speed.")),
+    "foldport": (("paperflock", "Give those folds wings."), ("cast", "Make a bridge out of a shadow.")),
+    "cast": (("foldport", "Fold a city to find a shortcut."), ("vaultbreaker", "Put those puzzle skills to work.")),
+    "wobbleriders": (("drifter", "Try four wheels for a change."), ("firstflight", "Leave the bike. Keep flying.")),
+    "snowpark": (("drifter", "Take those turns on asphalt."), ("firstflight", "Stay in the air a little longer.")),
+    "vaultbreaker": (("cast", "Trade lasers for stage lights."), ("foldport", "Deliver a parcel. No questions asked.")),
+    "colorville": (("paperflock", "Try paper instead of paint."), ("foldport", "Turn the art table into a city.")),
+    "paperflock": (("firstflight", "See what feathers can do."), ("colorville", "Bring a little color to a toy shop.")),
 }
+TOY_GAMES = set(NEXT_STOPS)
 
 
 def _head(title: str, description: str, path: str, og_image: str | None, script: str = "") -> str:
@@ -312,7 +321,30 @@ def _icon_html(game: Game, icon: str | None, cls: str, size: int) -> str:
     return f'<span class="{cls} game-icon-letter" aria-hidden="true">{letter}</span>'
 
 
-def render_game_page(game: Game, assets: dict) -> str:
+def next_stops(slug: str, catalog: dict[str, Game]) -> str:
+    cards = []
+    for other, invitation in NEXT_STOPS.get(slug, ()):
+        game = catalog.get(other)
+        if not game or game.hidden or not game.icon:
+            continue
+        cards.append(f'''        <a href="/g/{other}/?stay">
+          <img src="/g/{other}/icon.webp" width="78" height="78" loading="lazy" alt="">
+          <span><strong>{esc(game.title)}</strong>{esc(invitation)}</span>
+          <span aria-hidden="true">→</span>
+        </a>''')
+    if not cards:
+        return ""
+    return f'''
+    <nav class="next-stops" aria-label="Related games">
+      <h2>Where to next<span>?</span></h2>
+      <div>
+{chr(10).join(cards)}
+      </div>
+    </nav>
+'''
+
+
+def render_game_page(game: Game, assets: dict, catalog: dict[str, Game] | None = None) -> str:
     a = assets.get(game.slug, {})
     links = game.links
     buttons = []
@@ -360,7 +392,7 @@ def render_game_page(game: Game, assets: dict) -> str:
         </div>
       </div>
     </section>
-{shots}{about}  </main>
+{shots}{about}{next_stops(game.slug, catalog or {}) if LIST_GAMES else ""}  </main>
 """ + _footer()
 
 
@@ -490,6 +522,7 @@ def build(entries: list[dict], games_root: Path, out_root: Path) -> list[str]:
     g_root.mkdir(exist_ok=True)
 
     report, assets = [], {}
+    catalog = {g.slug: g for g in games}
     for game in games:
         dest = g_root / game.slug
         dest.mkdir(exist_ok=True)
@@ -499,7 +532,7 @@ def build(entries: list[dict], games_root: Path, out_root: Path) -> list[str]:
         for f in dest.iterdir():
             if f.name not in keep:
                 f.unlink()
-        _write(dest / "index.html", render_game_page(game, assets))
+        _write(dest / "index.html", render_game_page(game, assets, catalog))
         missing = [name for name, ok in [
             ("store text", game.full), ("icon", game.icon), ("feature graphic", game.feature),
             ("screenshots", game.screenshots), ("Android package", game.package),

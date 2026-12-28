@@ -42,6 +42,7 @@
         body.setAttribute("filter", "url(#repaint)");
       }
       stroke.style.fill = shade;
+      document.querySelector(".scene").dataset.paint = index;
       document.documentElement.style.setProperty("--shell", shade);
       try { sessionStorage.setItem("snail-color", String(index)); } catch { /* Page only */ }
       document.querySelectorAll(".trail circle").forEach((dot) => (dot.style.fill = shade));
@@ -62,6 +63,7 @@
     const art = button.firstElementChild;
     document.dispatchEvent(new CustomEvent("toy-note", { detail: toys[name][2] }));
     if (name === "colorville") repaint();
+    button.dispatchEvent(new CustomEvent("toy-play", {bubbles: true, detail: name}));
     if (reduced.matches) {
       button.classList.toggle("touched");
       return;
@@ -78,6 +80,7 @@
     layer.style.height = document.documentElement.scrollHeight + "px";
     document.body.append(layer);
     const running = [];
+    let endTime = 0;
     function animate(target, frames, duration, delay = 0, easing = "ease-in-out") {
       const motion = target.animate(frames, {
         duration,
@@ -85,7 +88,8 @@
         easing,
         fill: target === art ? "backwards" : "both",
       });
-      running.push(motion.finished);
+      endTime = Math.max(endTime, duration + delay);
+      running.push(motion);
     }
     function particle(type, diameter, px = x, py = y) {
       const piece = document.createElement("span");
@@ -199,6 +203,17 @@
       case "drifter":
       case "wobbleriders": {
         const bike = name === "wobbleriders";
+        if (road) {
+          // The bike jumps over the snail. The snail has to jump over the car.
+          const visitor = road.querySelector(".spectator");
+          animate(visitor, [
+            {opacity: 0, transform: "translate(-65%,30%) scale(.6)"},
+            {opacity: 1, transform: "translate(-24%,0)", offset: .18},
+            {opacity: 1, transform: bike ? "rotate(-12deg)" : "translateY(-127%) rotate(-24deg)", offset: .43},
+            {opacity: 1, transform: "translate(16%,0)", offset: .67},
+            {opacity: 0, transform: "translate(60%,20%) scale(.65)"},
+          ], bike ? 1920 : 1460);
+        }
         const frames = [];
         const track = road?.querySelector("path");
         const pathLength = track?.getTotalLength();
@@ -290,7 +305,7 @@
           ],
           2360,
         );
-        running.at(-1).finally(() => window.removeEventListener("pointermove", follow)).catch(() => {});
+        running.at(-1).finished.finally(() => window.removeEventListener("pointermove", follow)).catch(() => {});
         animate(art, [pose(0, 0), pose(0, -15, -12), pose(0, 0, 9), pose(0, -4, -5), pose(0, 0)], 1160);
         break;
       }
@@ -313,9 +328,22 @@
         break;
       }
     }
-    return Promise.allSettled(running).then(() => {
-      layer.remove();
-      art.style.visibility = "";
+    // A hidden tab can suspend Web Animations indefinitely while the real toy is hidden.
+    return new Promise(resolve => {
+      const deadline = setTimeout(finish, endTime + 120);
+      function finish() {
+        if (!layer.isConnected) return;
+        clearTimeout(deadline);
+        document.removeEventListener("visibilitychange", finish);
+        window.removeEventListener("pagehide", finish);
+        for (const animation of running) animation.cancel();
+        layer.remove();
+        art.style.visibility = "";
+        resolve();
+      }
+      document.addEventListener("visibilitychange", finish);
+      window.addEventListener("pagehide", finish);
+      Promise.allSettled(running.map(animation => animation.finished)).then(finish);
     });
   }
 

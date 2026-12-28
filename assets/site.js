@@ -134,3 +134,25 @@ if (tools) {
   tools.hidden = false;
   filterGames();
 }
+
+// Match only the chosen cover across documents. Links and browser history stay native.
+if ("onpageswap" in window && "onpagereveal" in window) {
+  function matchCover(transition, otherURL) {
+    if (!transition || !otherURL || calm.matches) return;
+    const slug = new URL(otherURL).pathname.match(/^\/g\/([a-z0-9-]+)\/?$/)?.[1];
+    const cover = slug && document.querySelector(
+      `.shelf img[src$="/${slug}/icon.webp"], .game-card-icon[src$="/${slug}/icon.webp"], .next-stops img[src$="/${slug}/icon.webp"]`
+    );
+    // A related game may be linked back at the bottom of the arriving page.
+    // Only the on-screen cover should take part in the transition.
+    const image = [cover, document.querySelector("img.game-icon")].find(candidate => {
+      const box = candidate?.getBoundingClientRect();
+      return box && box.bottom > 0 && box.top < innerHeight && box.left < innerWidth && box.right > 0;
+    });
+    if (!image) return;
+    image.style.viewTransitionName = "game-cover";
+    transition.finished.finally(() => image.style.removeProperty("view-transition-name"));
+  }
+  window.addEventListener("pageswap", event => matchCover(event.viewTransition, event.activation?.entry?.url));
+  window.addEventListener("pagereveal", event => matchCover(event.viewTransition, window.navigation?.activation?.from?.url));
+}

@@ -277,6 +277,28 @@ class GamePage(unittest.TestCase):
                 if slug in covers:
                     self.assertTrue((media / (slug + "-peek.mp4")).is_file())
 
+    def test_related_games_keep_visitors_on_the_site(self):
+        catalog = {slug: make_game(slug=slug, icon=Path("icon.png")) for slug in bg.TOY_GAMES}
+        for slug, game in catalog.items():
+            with self.subTest(slug=slug):
+                html = bg.render_game_page(game, {}, catalog)
+                self.assertEqual(html.count("?stay"), 2)
+                self.assertNotIn(f'href="/g/{slug}/?stay"', html)
+                self.assertEqual(len({other for other, _ in bg.NEXT_STOPS[slug]}), 2)
+                for other, _ in bg.NEXT_STOPS[slug]:
+                    self.assertIn(f'href="/g/{other}/?stay"', html)
+                self.assertIn("<strong>Stack &amp; Twist</strong>", html)
+
+    def test_related_games_omit_missing_and_unlisted_destinations(self):
+        flight = make_game(slug="firstflight")
+        other = make_game(slug="paperflock", hidden=True, icon=Path("icon.png"))
+        catalog = {other.slug: other}
+        self.assertNotIn("next-stops", bg.render_game_page(flight, {}, catalog))
+        other.hidden = False
+        self.assertEqual(bg.render_game_page(flight, {}, catalog).count("?stay"), 1)
+        with mock.patch.object(bg, "LIST_GAMES", False):
+            self.assertNotIn("next-stops", bg.render_game_page(flight, {}, catalog))
+
     def test_village_stops_link_to_published_games(self):
         import re
         root = Path(__file__).resolve().parents[1]
@@ -285,8 +307,20 @@ class GamePage(unittest.TestCase):
         self.assertEqual(set(stops), {"colorville", "foldport", "cast"})
         for stop in stops:
             self.assertTrue((root / "g" / stop / "index.html").is_file())
-        for art in ("street.webp", "street-night.webp"):
+        for art in ("street.webp", "street-night.webp", "winter.webp", "winter-night.webp"):
             self.assertTrue((root / "assets" / "studio" / art).is_file())
+
+    def test_audition_candidates_have_pose_sheets(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        actors = re.findall(r'<button data-actor="([a-z]+)"', (root / "index.html").read_text())
+        self.assertEqual(actors, ["snail", "pawn", "chick"])
+        css = (root / "assets/studio.css").read_text()
+        for actor in actors:
+            with self.subTest(actor=actor):
+                sheet = f"studio/{actor}-poses.webp"
+                self.assertIn(f"url({sheet})", css)
+                self.assertTrue((root / "assets" / sheet).is_file())
 
     def test_page_escapes_title_and_text(self):
         html = bg.render_game_page(make_game(full="<script>alert(1)</script>"), {"stacktwist": NO_ASSETS})

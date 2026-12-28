@@ -28,6 +28,14 @@
 
   <svg width="0" height="0" class="symbols" aria-hidden="true">
     <defs>
+      <symbol id="cottage" viewBox="-56 -166 112 166">
+        <path fill="#0c3c4a" d="M-42 0v-62L0-105l42 43V0Z"/>
+        <rect x="22" y="-104" width="13" height="40" rx="2" fill="#0b3b4a"/>
+        <path d="M-50-60 -7-109Q0-117 7-109L50-60Q56-50 42-52L0-96-42-52Q-56-50-50-60" fill="var(--roof,#e87856)"/>
+        <g fill="currentColor"><circle cy="-68" r="9"/><rect x="-29" y="-42" width="18" height="21" rx="3"/><rect x="9" y="-42" width="18" height="21" rx="3"/></g>
+        <path d="M-20-44v25m38 0v-25M-31-32h60" stroke="#0c3c4a" stroke-width="3"/>
+        <path d="M25-111Q-6-116 3-134T-30-161" stroke="#b0eac7" opacity=".23" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M6 5q0-3.7 3.2-1.9L21 10q3 2 0 4L9.2 20.9Q6 22.7 6 19Z" fill="currentColor" stroke="none"/></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     </defs>
@@ -111,6 +119,13 @@
             <g id="traveller">
               <image id="snail-body" href="assets/snail.webp" width="1536" height="1024" clip-path="url(#toy)"/>
               <g id="outfit" transform="translate(352 125) rotate(-7)"></g>
+              <g id="scarf" opacity="0">
+                <path d="M607 595Q568 654 472 633L451 697Q557 741 656 635" fill="#be383e"/>
+                <path d="M502 640l-18 67m45-63-11 69" stroke="#ffbf4b" stroke-width="13"/>
+                <path d="M613 542Q675 606 790 573Q810 570 807 609Q801 660 682 641Q606 626 586 586Z" fill="#f45447"/>
+                <path d="M613 554Q691 622 788 587" fill="none" stroke="#ff8670" stroke-width="13" stroke-linecap="round"/>
+                <path d="M629 565l-28 42m50-30-25 45" stroke="#ffcf60" stroke-width="12"/>
+              </g>
               <use href="#eye" transform="translate(731 415)"/>
               <g class="eyelid" transform="translate(731 415)">
                 <ellipse rx="69" ry="69" fill="url(#lid)"/>
@@ -153,6 +168,7 @@
           <svg viewBox="0 0 1000 75" preserveAspectRatio="none" aria-hidden="true">
             <path d="M10 47 C140 24 200 74 350 43 S546 24 650 45 S858 64 990 35" fill="none" stroke="#92c7bc" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 12"/>
           </svg>
+          <svg class="spectator" viewBox="0 0 1000 951" aria-hidden="true"><use href="#traveller"/></svg>
           <button hidden data-toy="drifter"></button>
           <button hidden data-toy="wobbleriders"></button>
         </div>
@@ -233,6 +249,10 @@
           <summary>Why a snail on wheels?</summary>
           <p>The spiral is a little nod to Fibonacci. As for the wheels, we asked the snail how it felt about racing games. It came back with a shopping list.</p>
         </details>
+        <button class="meet-cast" aria-haspopup="dialog" hidden>
+          <span class="headshots" aria-hidden="true"><i></i><i></i><i></i></span>
+          Mascot auditions <span aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
     <section id="village" class="wrap" aria-labelledby="outing" hidden>
@@ -240,6 +260,7 @@
       <p>Pick a building. Our driver knows the way.</p>
       <div class="street">
         <img width="2172" height="724" loading="lazy" alt="A paint shop, a post office and a shadow theatre along a little mountain road">
+        <div class="street-effects" aria-hidden="true"></div>
         <div class="stops" role="group" aria-label="Visit a building">
           <button data-stop="colorville"><span>Paint shop</span></button>
           <button data-stop="foldport"><span>Post office</span></button>
@@ -252,6 +273,12 @@
         <a></a>
       </div>
       <button class="street-light"></button>
+      <button class="weather">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path id="crystal" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+          <use href="#crystal" transform="rotate(60 12 12)"/><use href="#crystal" transform="rotate(120 12 12)"/>
+        </svg><span>Let it snow</span>
+      </button>
       <button class="souvenir" hidden>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
         Save my postcard
@@ -267,8 +294,31 @@
         <p class="mail-note" role="status">Questions, game ideas, bug reports? We read every note.</p>
         <a class="button" href="mailto:support@pionachi.com">support@pionachi.com ↗</a>
       </div>
+      <div class="neighbors" role="group" aria-label="Knock on a neighbor’s door">
+        <button disabled aria-label="Knock on the snail’s door">
+          <i aria-hidden="true"></i><svg aria-hidden="true"><use href="#cottage"/></svg>
+        </button>
+        <button disabled aria-label="Knock on the pawn’s door">
+          <i aria-hidden="true"></i><svg aria-hidden="true"><use href="#cottage"/></svg>
+        </button>
+        <button disabled aria-label="Knock on the chick’s door">
+          <i aria-hidden="true"></i><svg aria-hidden="true"><use href="#cottage"/></svg>
+        </button>
+      </div>
     </section>
   </main>
+  <dialog id="auditions" aria-labelledby="audition-title">
+    <button class="close" aria-label="Close mascot auditions"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="audition-title">Mascot auditions<span>.</span></h2>
+    <p>Three early ideas for the face of Pionachi. Tap a pose for a word from the candidate.</p>
+    <div class="candidates" role="group" aria-label="Choose a mascot">
+      <button data-actor="snail">Snail</button>
+      <button data-actor="pawn">Pawn</button>
+      <button data-actor="chick">Chick</button>
+    </div>
+    <div class="pose-sheet" role="group" aria-label="Character poses"></div>
+    <p class="audition-line" role="status"></p>
+  </dialog>
   <dialog id="viewer" aria-label="Gameplay screenshots">
     <button class="close" aria-label="Close screenshots"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
     <img alt="">

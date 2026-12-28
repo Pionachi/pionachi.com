@@ -26,6 +26,9 @@
 .scene [data-toy=paperflock] { right: -1%; bottom: 5%; rotate: 9deg; }
 .joyride { position: relative; height: clamp(74px, 7.5vw, 104px); margin: 12px 0 -24px; }
 .joyride svg { position: absolute; width: 100%; height: 100%; }
+.joyride .spectator {
+  left: 44%; top: 9%; width: 12%; height: 82%; opacity: 0; pointer-events: none; overflow: visible;
+}
 .joyride [data-toy] { width: clamp(68px, 8.5vw, 110px); }
 .joyride [data-toy=drifter] { left: 6%; top: 48%; translate: 0 -50%; }
 .joyride [data-toy=wobbleriders] { right: 8%; top: 51%; translate: 0 -50%; }
@@ -35,7 +38,7 @@
 #finder [data-toy=snowpark] .toy-art { scale: -1 1; }
 .deck [data-toy=vaultbreaker] { right: -5%; bottom: -6%; z-index: 5; width: 17%; }
 #contact [data-toy=cast] { left: 1%; top: -69px; translate: 0 -88%; width: clamp(84px, 9vw, 110px); }
-#contact [data-toy=foldport] { right: 8%; top: 25%; rotate: 13deg; }
+#contact [data-toy=foldport] { right: 6%; top: -14px; rotate: 13deg; }
 #contact [data-toy=foldport]:focus-visible { outline-color: white; }
 .game-emblem { position: relative; flex: none; }
 .game-emblem [data-toy] { width: 54%; bottom: -12%; right: -12%; }
@@ -113,3 +116,27 @@ body:has(#cinema[open]) { overflow: hidden; }
 }
 #games .shelf-header h2 path { stroke: var(--shell, #ffaf24); }
 #finder h2 span, #studio h2 span, #outing span { color: var(--shell, var(--gold)); }
+
+/* Two paths out of each featured game. */
+.next-stops { margin: clamp(42px,6vw,76px) auto 0; max-width: 960px; }
+.next-stops h2 { font-size: clamp(30px,3vw,40px); text-align: center; }
+.next-stops > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); gap: 18px; margin-top: 24px; }
+.next-stops a {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+  background: var(--mint); border-radius: 24px; padding: 22px; text-decoration: none;
+  font-size: 16px; line-height: 1.38; transition: transform .2s;
+}
+.next-stops a:nth-child(2) { background: var(--lavender); }
+.next-stops img { border-radius: 22%; rotate: -5deg; box-shadow: 0 6px 8px #133f4022; transition: rotate .24s, scale .24s; }
+.next-stops a:nth-child(2) img { rotate: 5deg; }
+.next-stops strong { display: block; font: 600 22px/1.1 var(--display); margin-bottom: 6px; }
+.next-stops a > span:last-child { font: 800 25px "Nunito Sans",sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .next-stops a:is(:hover,:focus-visible) { transform: translateY(-4px); }
+  .next-stops a:is(:hover,:focus-visible) img { rotate: 0deg; scale: 1.07; }
+}
+@media (max-width: 460px) {
+  .next-stops a { padding: 16px; gap: 12px; font-size: 14px; }
+  .next-stops strong { font-size: 19px; }
+  .next-stops img { width: 58px; }
+}

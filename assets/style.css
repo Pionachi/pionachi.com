@@ -353,3 +353,21 @@ html:not(.night) .sun, .night .moon { display: none; }
 @media (max-width: 740px) {
   .game-card::before { font-size: 17px; top: 12px; }
 }
+
+/* Native cross-document transitions fall back to regular page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header .brand { view-transition-name: studio-logo; }
+  ::view-transition-group(game-cover) {
+    animation-duration: .42s;
+    animation-timing-function: cubic-bezier(.23,.82,.29,1.08);
+    z-index: 2;
+  }
+  ::view-transition-image-pair(game-cover) { border-radius: 22%; overflow: clip; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { mix-blend-mode: normal; animation: turn-page .36s ease-out both; }
+  @keyframes turn-page {
+    from { opacity: .25; clip-path: ellipse(40% 75% at 0% 50%); }
+    to { opacity: 1; clip-path: ellipse(150% 140% at 0% 50%); }
+  }
+}
