@@ -89,7 +89,7 @@ const previews = (() => {
       peek?.remove();
       peek = null;
     }
-    item.addEventListener("pointerenter", event => {
+    link.addEventListener("pointerenter", event => {
       if (event.pointerType !== "mouse" || !canPeek.matches || navigator.connection?.saveData) return;
       timer = setTimeout(() => {
         if (slug === "drifter") {
@@ -110,7 +110,7 @@ const previews = (() => {
         item.insertBefore(peek, link.nextSibling);
       }, 320);
     });
-    item.addEventListener("pointerleave", stop);
+    link.addEventListener("pointerleave", stop);
     item.addEventListener("click", stop);
   }
   return { has, show };

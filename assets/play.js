@@ -93,37 +93,11 @@
     }
     chime(...(event.detail.night ? [659, 523, 392] : [392, 523, 659]));
   });
-  const accessories = [
-    "",
-    '<path fill="#188666" d="M-8 8 Q-18-83 89-104Q60-76 8 9Z"/><path fill="#84ce51" d="M0-22Q-105-6-115-110Q-18-123 0-22M6-39Q31-160 133-127Q118-43 6-39"/>',
-    '<path fill="#fa6d68" stroke="#c84442" stroke-width="7" d="M0-28Q-162-163-125 4Q-120 84 0 0Q138 88 132 4Q149-162 0-28"/><circle fill="#ffa190" cy="-15" r="36"/>',
-    '<path fill="#8966e5" d="M-96 6L-28-176 92 6Q0 42-96 6Z"/><path d="M-68-43L38-74M-42-105L4-121" stroke="#ffc337" stroke-width="23"/><circle fill="#ff7d69" cx="-28" cy="-176" r="30"/>',
-    '<path fill="#ffcb32" stroke="#dc8320" stroke-width="9" d="M-96 15L-126-110-53-67 0-150 53-67 126-110 96 15Q0 39-96 15Z"/><path fill="#e55656" d="M0-80L25-45 0-10-25-45Z"/>',
-  ];
-  const replies = ["Back to basics.", "I’m growing on you.", "Black tie optional.", "Did someone say cake?", "Your Slowness."];
-  let outfit = 0;
-  function dress(n, animate = true) {
-    outfit = n;
-    $("#outfit").innerHTML = accessories[n];
-    $(".dress").setAttribute(
-      "aria-label",
-      "Dress up the snail. Current look • " + ["Original", "Sprout", "Bow", "Party hat", "Crown"][n],
-    );
-    if (animate && !reduced.matches) $(".snail svg").animate([{ scale: ".92" }, { scale: "1.04" }, { scale: "1" }], 310);
-  }
+  document.addEventListener("dressed", event => say(event.detail));
   try {
-    const saved = Number(sessionStorage.getItem("snail-outfit"));
-    if (accessories[saved] && Number.isInteger(saved)) dress(saved, false);
     if (sessionStorage.getItem("snail-met")) say("You’re back! I’ve moved three centimeters.");
     sessionStorage.setItem("snail-met", "yes");
   } catch { /* Keep the current look on this page. */ }
-  $(".dress").hidden = false;
-  $(".dress").onclick = () => {
-    dress((outfit + 1) % accessories.length);
-    try { sessionStorage.setItem("snail-outfit", String(outfit)); } catch { /* Page only */ }
-    say(replies[outfit]);
-    chime(523, 659 + outfit * 55);
-  };
 
   const hero = $(".hero");
   const paintLines = ["Strawberry speedster!", "I’m a grape on wheels.", "Mint condition.", "Do I look like the ocean?", "Back to buttercup."];
@@ -204,6 +178,46 @@
       }
     });
     document.querySelectorAll("#finder .wrap, #studio > *, #contact .wrap").forEach(el => reveal.observe(el));
+  }
+
+  // Give the hero a break while it is off screen. A visitor wakes the snail
+  // with a tap, a keystroke, or a movement of the pointer.
+  if ("IntersectionObserver" in window) {
+    let inView = false;
+    let nap, flight;
+    function wake() {
+      clearTimeout(nap);
+      scene.classList.remove("napping");
+      if (inView && !reduced.matches && !document.hidden) {
+        nap = setTimeout(() => scene.classList.add("napping"), 18000);
+      }
+    }
+    function flyBy() {
+      if (!document.querySelector("dialog[open], .toy-fx") && !navigator.connection?.saveData) {
+        const bird = document.createElement("i");
+        bird.className = "flyby";
+        bird.setAttribute("aria-hidden", "true");
+        document.body.append(bird);
+        bird.onanimationend = bird.onanimationcancel = () => bird.remove();
+      }
+      flight = setTimeout(flyBy, 38000);
+    }
+    function schedule() {
+      clearTimeout(flight);
+      document.querySelector(".flyby")?.remove();
+      wake();
+      if (inView && !document.hidden && !reduced.matches) flight = setTimeout(flyBy, 9500);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(scene);
+    for (const type of ["pointermove", "pointerdown", "keydown", "scroll"]) {
+      window.addEventListener(type, () => { if (inView) wake(); }, {passive: true});
+    }
+    reduced.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
   }
 
   const groups = [

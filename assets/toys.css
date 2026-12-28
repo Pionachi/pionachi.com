@@ -140,3 +140,31 @@ body:has(#cinema[open]) { overflow: hidden; }
   .next-stops strong { font-size: 19px; }
   .next-stops img { width: 58px; }
 }
+
+/* Keep a separate tap target for each cover, toy and video. */
+#games .shelf { padding-top: clamp(42px,4.7vw,64px); }
+.shelf [data-toy] {
+  left: 5%; top: 0; translate: 0 -63%; width: clamp(48px,36%,78px);
+}
+.shelf [data-toy] .toy-art {
+  filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 3px #0c38362b);
+}
+.shelf [data-toy]:focus-visible { outline-offset: -1px; }
+.toy-fx .paint-drop { border-radius: 65% 35% 58% 42%; }
+.toy-fx .snowcap {
+  aspect-ratio: 10; transform-origin: center bottom;
+  filter: drop-shadow(0 2px 1px #5488b64a);
+}
+.toy-fx .snowcap svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .shelf .peeking:not(:hover,:focus-visible) .toy-art {
+    animation: peeking 1.85s var(--pause) ease-in-out;
+    transform-origin: 50% 76%;
+  }
+  @keyframes peeking {
+    0%, 100% { transform: translateY(0); clip-path: inset(0 0 0); }
+    30% { transform: translateY(50%) rotate(18deg) scale(.78); clip-path: inset(0 0 83%); }
+    56% { transform: translateY(4%) rotate(-12deg); clip-path: inset(0 0 20%); }
+    80% { transform: translateY(29%) rotate(5deg); clip-path: inset(0 0 60%); }
+  }
+}

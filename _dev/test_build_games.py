@@ -260,6 +260,19 @@ class GamePage(unittest.TestCase):
                     self.assertEqual(f"/assets/{asset}" in html, slug in toys)
                 self.assertIn(f'href="{PLAY}"', html)
 
+    def test_featured_shelf_links_match_their_toy_artwork(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        home = (root / "index.html").read_text()
+        shelf = home.split('<ul class="shelf">')[1].split("</ul>")[0]
+        covers = re.findall(r'<a href="/g/([a-z]+)/[?]stay"><img src="g/([a-z]+)/icon.webp"', shelf)
+        self.assertEqual(len(covers), shelf.count("<li>"))
+        self.assertEqual(len(covers), len(set(covers)))
+        self.assertTrue(bg.TOY_GAMES.issubset({slug for slug, _ in covers}))
+        for slug, icon in covers:
+            self.assertEqual(slug, icon)
+            self.assertTrue((root / "g" / slug / "icon.webp").is_file())
+
     def test_featured_previews_have_media(self):
         import re
         root = Path(__file__).resolve().parents[1]

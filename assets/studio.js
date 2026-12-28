@@ -1,6 +1,18 @@
 // Studio mail and the illustrated postcard album.
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // These three pose sheets are only visible in the studio and the footer.
+  const portraits = () => document.body.classList.add("portraits-ready");
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      portraits();
+      near.disconnect();
+    }, {rootMargin: "600px 0px"});
+    near.observe(document.querySelector("#studio"));
+    near.observe(document.querySelector("#contact"));
+  } else portraits();
+
   const mail = document.querySelector(".mail-note");
   const notes = [
     "The snail’s out delivering mail. It left yesterday. It’s at the gate.",

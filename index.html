@@ -12,6 +12,8 @@
   <meta property="og:url" content="https://pionachi.com/">
   <meta property="og:image" content="https://pionachi.com/assets/brand-sheet.svg">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Fredoka-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/snail.webp" as="image">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/play.css">
   <link rel="stylesheet" href="assets/studio.css">
@@ -21,6 +23,8 @@
   <script defer src="assets/studio.js"></script>
   <link rel="stylesheet" href="assets/toys.css">
   <script defer src="assets/toys.js"></script>
+  <link rel="stylesheet" href="assets/wardrobe.css">
+  <script defer src="assets/wardrobe.js"></script>
   <script defer src="assets/street.js"></script>
 </head>
 <body>
@@ -70,7 +74,7 @@
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 7h10c4 0 5 4 6 9s-2 8-5 5l-3-3h-6l-3 3c-3 3-6 0-5-5S5 7 9 7Z"/><path d="M7 13h5m-2.5-2.5v5m8-1.5h.1m2.3-2.6h.1"/></svg>
             Explore games
           </a>
-          <button class="dress" hidden aria-label="Dress up the snail" title="Dress up the snail">
+          <button class="dress" aria-haspopup="dialog" hidden aria-label="Dress up the snail" title="Dress up the snail">
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M9 6a3 3 0 1 1 4 3l-1 2 10 6v2H2v-2l10-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
             Dress up
           </button>
@@ -126,6 +130,7 @@
                 <path d="M613 554Q691 622 788 587" fill="none" stroke="#ff8670" stroke-width="13" stroke-linecap="round"/>
                 <path d="M629 565l-28 42m50-30-25 45" stroke="#ffcf60" stroke-width="12"/>
               </g>
+              <g id="neckwear" transform="translate(704 614) rotate(7)"></g>
               <use href="#eye" transform="translate(731 415)"/>
               <g class="eyelid" transform="translate(731 415)">
                 <ellipse rx="69" ry="69" fill="url(#lid)"/>
@@ -136,6 +141,7 @@
                 <ellipse rx="69" ry="69" fill="url(#lid)"/>
                 <path d="M-35 0Q0 31 35 0" stroke="#0c3837" stroke-linecap="round" stroke-width="13" fill="none"/>
               </g>
+              <g id="glasses" transform="translate(731 415) rotate(-3)"></g>
             </g>
           </svg>
         </button>
@@ -153,16 +159,18 @@
           </div>
         </div>
         <ul class="shelf">
-          <li><a href="/g/firstflight/?stay"><img src="g/firstflight/icon.webp" width="256" height="256" alt="">First Flight<small>Flight school, day one.</small></a></li>
-          <li><a href="/g/twistack/?stay"><img src="g/twistack/icon.webp" width="256" height="256" alt="">Twistack<small>Gravity has plans.</small></a></li>
-          <li><a href="/g/drifter/?stay"><img src="g/drifter/icon.webp" width="256" height="256" alt="">Drifter<small>Parking is optional.</small></a></li>
-          <li><a href="/g/foldport/?stay"><img src="g/foldport/icon.webp" width="256" height="256" alt="">Foldport<small>Mail takes a shortcut.</small></a></li>
-          <li><a href="/g/cast/?stay"><img src="g/cast/icon.webp" width="256" height="256" alt="">CAST: Shadow Theatre<small>Mind the shadow.</small></a></li>
-          <li><a href="/g/wobbleriders/?stay"><img src="g/wobbleriders/icon.webp" width="256" height="256" alt="">Wobble Riders<small>Two wheels. Probably.</small></a></li>
-          <li><a href="/g/snowpark/?stay"><img src="g/snowpark/icon.webp" width="256" height="256" alt="">Snow Park<small>No brakes. Big scarf.</small></a></li>
-          <li><a href="/g/spinmatch/?stay"><img src="g/spinmatch/icon.webp" width="256" height="256" alt="">Spin Match<small>A balanced diet.</small></a></li>
-          <li><a href="/g/toybox/?stay"><img src="g/toybox/icon.webp" width="256" height="256" alt="">Toybox<small>Batteries included.</small></a></li>
-          <li><a href="/g/vaultbreaker/?stay"><img src="g/vaultbreaker/icon.webp" width="256" height="256" alt="">Vault Breaker<small>Act natural.</small></a></li>
+          <li><a href="/g/firstflight/?stay"><img src="g/firstflight/icon.webp" width="256" height="256" alt="" loading="lazy">First Flight<small>Flight school, day one.</small></a></li>
+          <li><a href="/g/colorville/?stay"><img src="g/colorville/icon.webp" width="256" height="256" alt="" loading="lazy">Colorville<small>A splash of genius.</small></a></li>
+          <li><a href="/g/twistack/?stay"><img src="g/twistack/icon.webp" width="256" height="256" alt="" loading="lazy">Twistack<small>Gravity has plans.</small></a></li>
+          <li><a href="/g/drifter/?stay"><img src="g/drifter/icon.webp" width="256" height="256" alt="" loading="lazy">Drifter<small>Parking is optional.</small></a></li>
+          <li><a href="/g/foldport/?stay"><img src="g/foldport/icon.webp" width="256" height="256" alt="" loading="lazy">Foldport<small>Mail takes a shortcut.</small></a></li>
+          <li><a href="/g/cast/?stay"><img src="g/cast/icon.webp" width="256" height="256" alt="" loading="lazy">CAST: Shadow Theatre<small>Mind the shadow.</small></a></li>
+          <li><a href="/g/wobbleriders/?stay"><img src="g/wobbleriders/icon.webp" width="256" height="256" alt="" loading="lazy">Wobble Riders<small>Two wheels. Probably.</small></a></li>
+          <li><a href="/g/snowpark/?stay"><img src="g/snowpark/icon.webp" width="256" height="256" alt="" loading="lazy">Snow Park<small>No brakes. Big scarf.</small></a></li>
+          <li><a href="/g/paperflock/?stay"><img src="g/paperflock/icon.webp" width="256" height="256" alt="" loading="lazy">Paper Flock<small>Ready for takeoff.</small></a></li>
+          <li><a href="/g/spinmatch/?stay"><img src="g/spinmatch/icon.webp" width="256" height="256" alt="" loading="lazy">Spin Match<small>A balanced diet.</small></a></li>
+          <li><a href="/g/toybox/?stay"><img src="g/toybox/icon.webp" width="256" height="256" alt="" loading="lazy">Toybox<small>Batteries included.</small></a></li>
+          <li><a href="/g/vaultbreaker/?stay"><img src="g/vaultbreaker/icon.webp" width="256" height="256" alt="" loading="lazy">Vault Breaker<small>Act natural.</small></a></li>
         </ul>
         <div class="joyride" hidden>
           <svg viewBox="0 0 1000 75" preserveAspectRatio="none" aria-hidden="true">
@@ -199,7 +207,7 @@
             <circle fill="#ffb12e" cx="79" cy="172" r="10"/><circle fill="#f78565" cx="393" cy="67" r="9"/>
           </svg>
           <button class="zoom" aria-label="Enlarge gameplay screenshot" aria-haspopup="dialog">
-            <img id="shot" alt="">
+            <img loading="lazy" id="shot" alt="">
             <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6"/></svg>
           </button>
           <div class="nav">
@@ -307,6 +315,31 @@
       </div>
     </section>
   </main>
+  <dialog id="wardrobe" aria-labelledby="wardrobe-title">
+    <button class="close" aria-label="Close wardrobe"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="wardrobe-title">Snail wardrobe<span>.</span></h2>
+    <div class="fitting">
+      <div class="mirror">
+        <svg class="model" viewBox="0 -115 1000 1066" aria-hidden="true"><use href="#traveller"/></svg>
+        <label>
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5"/></svg>
+          <input aria-label="Snail’s name" maxlength="18" placeholder="Name your snail" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        </label>
+      </div>
+      <div class="rails">
+        <div role="group" aria-label="Hats" data-look="outfit"></div>
+        <div role="group" aria-label="Glasses" data-look="glasses"></div>
+        <div role="group" aria-label="Accessories" data-look="neckwear"></div>
+        <div role="group" aria-label="Shell color" data-look="paint"></div>
+      </div>
+    </div>
+    <div class="tailor-actions">
+      <button class="reset-look">Reset</button>
+      <button class="sticker" hidden><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>Save sticker</button>
+      <button class="done">Done</button>
+    </div>
+    <p class="sticker-note" role="status"></p>
+  </dialog>
   <dialog id="auditions" aria-labelledby="audition-title">
     <button class="close" aria-label="Close mascot auditions"><svg class="line-icon" aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="audition-title">Mascot auditions<span>.</span></h2>

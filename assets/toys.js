@@ -1,4 +1,4 @@
-(() => {
+const studioToys = (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Positions in the shared toy sheet, descriptive button labels and optional sound cues.
   const toys = {
@@ -26,6 +26,35 @@
   const road = document.querySelector(".joyride");
   if (road) road.hidden = false;
 
+  // A visitor above a cover is a separate button. The cover itself always opens the game.
+  const shelf = document.querySelector(".shelf");
+  if (shelf) {
+    for (const link of shelf.querySelectorAll("a")) {
+      const slug = link.querySelector("img").src.split("/").at(-2);
+      if (!Object.hasOwn(toys, slug)) continue;
+      const guest = document.createElement("button");
+      guest.dataset.toy = slug;
+      link.before(guest);
+    }
+  }
+
+  // Each visitor takes one look over the cover as it enters the shelf.
+  if (shelf && "IntersectionObserver" in window) {
+    let turn = 0;
+    const arrivals = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < .75) continue;
+        const visitor = entry.target;
+        arrivals.unobserve(visitor);
+        if (reduced.matches) continue;
+        visitor.style.setProperty("--pause", (turn++ % 4) * 340 + "ms");
+        visitor.classList.add("peeking");
+        visitor.addEventListener("animationend", () => visitor.classList.remove("peeking"), {once: true});
+      }
+    }, {threshold: .75});
+    shelf.querySelectorAll("[data-toy]").forEach(button => arrivals.observe(button));
+  }
+
   const paint = ["#f47d6a", "#9981de", "#2ab59d", "#55a3ea", "#ffb837"];
   let color = 0;
   function repaint(index = color % paint.length) {
@@ -46,6 +75,7 @@
       document.documentElement.style.setProperty("--shell", shade);
       try { sessionStorage.setItem("snail-color", String(index)); } catch { /* Page only */ }
       document.querySelectorAll(".trail circle").forEach((dot) => (dot.style.fill = shade));
+      document.dispatchEvent(new CustomEvent("shell-painted", {detail: index}));
     } else {
       icon.style.boxShadow = "0 0 0 6px " + shade + ", 0 12px 28px " + shade + "55";
       document.querySelector(".game-hero h1").style.textDecoration = "underline 5px " + shade;
@@ -61,6 +91,7 @@
   function react(button) {
     const name = button.dataset.toy;
     const art = button.firstElementChild;
+    const fromShelf = shelf?.contains(button);
     document.dispatchEvent(new CustomEvent("toy-note", { detail: toys[name][2] }));
     if (name === "colorville") repaint();
     button.dispatchEvent(new CustomEvent("toy-play", {bubbles: true, detail: name}));
@@ -137,7 +168,7 @@
     switch (name) {
       case "firstflight": {
         pop();
-        const perch = document.querySelector("#welcome, .game-hero h1")?.getBoundingClientRect();
+        const perch = document.querySelector(".site-header .brand")?.getBoundingClientRect();
         const direction = x > width / 2 ? -1 : 1;
         for (let i = 0; i < 6; i++) {
           const bird = particle("flock-bird", size * (0.6 + (i % 3) * 0.15));
@@ -145,12 +176,13 @@
           const dx = direction * reach,
             dy = ((i % 3) - 1) * size;
           if (i === 0 && perch) {
-            const px = perch.right - size * .46 - x;
-            const py = perch.top + scrollY - size * .2 - y;
+            const px = perch.right - size * .22 - x;
+            const py = Math.max(size * .28, perch.top) + scrollY - y;
             animate(bird, [
-              pose(0, 0, 0, .2, 0), pose(px * .56, py - size, -15),
+              pose(0, 0, 0, .2, 0), pose(px * .5, py + size * .28, -15),
               pose(px, py), pose(px, py, 12), pose(px, py),
-              pose(px + direction * size, py - size, 8, .55, 0),
+              pose(width * .69 - x, py + size * .38, 8, .7),
+              pose(width + size - x, py - size, -12, .55, 0),
             ], 2560);
             continue;
           }
@@ -172,15 +204,43 @@
         pop();
         burst("paint", 12, size * 1.25);
         const line = document.querySelector("#welcome svg");
+        const target = document.querySelector(fromShelf ? "#our-games" : "#welcome span, .game-hero h1");
+        if (target) {
+          const box = target.getBoundingClientRect();
+          const spotX = box.left + box.width * .9;
+          const spotY = box.bottom + scrollY + 8;
+          const blob = particle("paint-drop", 22);
+          blob.style.background = paint[color - 1];
+          const dx = spotX - x, dy = spotY - y;
+          animate(blob, [pose(0,0), pose(dx * .46, Math.min(dy,0) - 66), pose(dx,dy), pose(dx,dy,0,.4,0)], 640);
+          for (let i = 0; i < 9; i++) {
+            const splash = particle("paint-drop", i ? 6 + Math.random() * 9 : 22, spotX, spotY);
+            splash.style.background = paint[color - 1];
+            const mark = pose(i ? Math.cos(i * 2.4) * (13 + 5 * i) : 0, i ? Math.sin(i * 2.4) * 18 : 0, i * 20);
+            animate(splash, [pose(0,0,0,0,0), {...mark,offset:.16}, {...mark,offset:.73}, {...mark,opacity:0}], 1550, 430);
+          }
+        }
         if (line) animate(line, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], 460);
         break;
       }
       case "paperflock": {
         const dx = x > width / 2 ? -reach * 0.62 : reach * 0.62;
+        const landing = document.querySelector(fromShelf ? "#pace-title" : "#our-games, .shots");
+        const box = landing?.getBoundingClientRect();
         for (let i = 0; i < 3; i++) {
           const friend = particle("toy-art", size * (.42 + i * .09));
           friend.style.setProperty("--cell", toys[name][0]);
           friend.style.filter = "hue-rotate(" + (i + 1) * 75 + "deg)";
+          if (box) {
+            const tx = box.left + box.width * (.35 + i * .24) - x;
+            const ty = box.top + scrollY - y - 20;
+            animate(friend, [
+              pose(0,0,0,.3,0), pose(dx * .58,-size * .8,18),
+              pose(tx * .8,ty * .42,-22), pose(tx,ty,10), pose(tx,ty,-7),
+              pose(tx + 110,ty - 90,5,.6,0),
+            ], 2140, i * 165);
+            continue;
+          }
           animate(friend, [
             pose(0, 0, 0, .2, 0), pose(dx * .7, -size * (1 + i * .5), -6),
             pose(dx * 1.4, -size * (.4 + i * .6), 10), pose(dx * 2, -size * 2.5, -16, .5, 0),
@@ -203,7 +263,7 @@
       case "drifter":
       case "wobbleriders": {
         const bike = name === "wobbleriders";
-        if (road) {
+        if (road && !fromShelf) {
           // The bike jumps over the snail. The snail has to jump over the car.
           const visitor = road.querySelector(".spectator");
           animate(visitor, [
@@ -215,7 +275,7 @@
           ], bike ? 1920 : 1460);
         }
         const frames = [];
-        const track = road?.querySelector("path");
+        const track = !fromShelf && road ? road.querySelector("path") : null;
         const pathLength = track?.getTotalLength();
         const box = track?.ownerSVGElement.getBoundingClientRect();
         // Start at the parked position, roll off one edge, and return from the other.
@@ -226,7 +286,8 @@
           const pct = (u + 1) % 1;
           const point = track?.getPointAtLength(pathLength * pct);
           const dx = track ? box.left + (point.x * box.width) / 1000 - x : (pct - start) * width;
-          const dy = track ? box.top + scrollY + (point.y * box.height) / 75 - y : 0;
+          const dy = track ? box.top + scrollY + (point.y * box.height) / 75 - y
+            : Math.sin(t * Math.PI * 2) * size * .55;
           const jump = bike ? Math.max(0, Math.sin((t - 0.11) * Math.PI * 1.8)) : 0;
           const tilt = bike ? jump * 27 - 360 * Math.min(1, Math.max(0, (t - .19) / .39)) : Math.sin(t * 4 * Math.PI) * 12;
           const alpha = Math.min(1, Math.min(pct, 1 - pct) * 16);
@@ -236,7 +297,8 @@
           frames.push(frame);
           if (!bike && i % 3 === 0 && pct > .1 && pct < .92) {
             const tracks = particle("skid", size * .38, x + dx, y + dy + size * .22);
-            animate(tracks, [{opacity: 0}, {opacity: .45}, {opacity: 0}], 730,
+            tracks.style.rotate = tilt + "deg";
+            animate(tracks, [{opacity: 0}, {opacity: .52, offset: .08}, {opacity: .38}, {opacity: 0}], 1450,
               // Invert the car's acceleration so the tracks appear behind it.
               (t < .5 ? Math.sqrt(t / 2) : 1 - Math.sqrt((1 - t) / 2)) * 1460);
           }
@@ -249,9 +311,20 @@
         break;
       }
       case "snowpark": {
-        const title = document.querySelector("#pace-title, .game-hero h1")?.getBoundingClientRect();
-        if (title) {
-          const edge = title.top + scrollY;
+        const heading = document.querySelector(fromShelf ? "#our-games" : "#pace-title, .game-hero h1");
+        // The heading element spans its column. Only snow on the lettering.
+        if (heading) {
+          const range = document.createRange();
+          range.selectNodeContents(heading.firstChild);
+          const title = range.getBoundingClientRect();
+          const edge = title.top + scrollY + title.height * .14;
+          const cap = particle("snowcap", Math.min(title.width, 310), title.left + title.width / 2, edge + 6);
+          cap.innerHTML = `<svg viewBox="0 0 300 30" preserveAspectRatio="none">
+            <path fill="#e1f8ff" stroke="#b8e0f2" stroke-width="2" d="M2 20Q0 12 19 12Q34 -1 56 8Q76 4 85 10Q99 6 118 11Q136 1 154 9Q177 -3 198 9Q213 3 227 9Q248 0 263 10Q285 5 298 18Q290 23 267 19Q262 32 254 20Q209 18 192 22Q190 32 181 21Q158 18 135 21Q108 17 79 20Q74 35 67 19Q37 17 2 20Z"/>
+            <path fill="#fff" d="M6 18Q23 10 34 12Q47 4 60 12Q80 8 101 14Q139 16 154 11Q176 0 197 12Q212 6 229 12Q241 4 260 12Q280 8 296 17Q180 13 6 18"/>
+          </svg>`;
+          animate(cap, [{scale:"1 0",opacity:0}, {scale:"1 1",opacity:1,offset:.22},
+            {scale:"1 1",opacity:1,offset:.78}, {scale:"1 0",opacity:0}], 3270, 480);
           for (let i = 0; i < 18; i++) {
             const flake = particle("snow", 6 + Math.random() * 7, title.left + Math.random() * title.width, edge);
             animate(flake, [
@@ -310,7 +383,7 @@
         break;
       }
       case "foldport": {
-        const inbox = document.querySelector("#contact .button")?.getBoundingClientRect();
+        const inbox = document.querySelector(fromShelf ? "#our-games" : "#contact .button")?.getBoundingClientRect();
         const dx = inbox ? inbox.left + inbox.width / 2 - x : (x > width / 2 ? -reach : reach);
         const dy = inbox ? inbox.top + scrollY - y : -55;
         travel(
@@ -360,6 +433,7 @@
     let active = false;
     button.onclick = async () => {
       if (active) return;
+      if (shelf) button.classList.remove("peeking");
       active = true;
       try {
         await react(button);
@@ -368,4 +442,5 @@
       }
     };
   }
+  return {paint, repaint};
 })();

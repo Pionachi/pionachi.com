@@ -1,0 +1,85 @@
+#wardrobe { width: min(94%, 730px); padding: 24px; }
+#wardrobe h2 { font-size: clamp(25px,4vw,36px); padding: 0 24px; }
+#wardrobe .close { background: var(--card); color: var(--ink); }
+.fitting {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  margin: 22px 0 18px;
+}
+.mirror {
+  position: relative; border-radius: 24px; padding: 16px;
+  display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
+  background: radial-gradient(ellipse 36% 4% at 50% 78%,#0e626d41,transparent),
+    radial-gradient(#ffffff9e 1.7px,transparent 2px) 0 0 / 21px 21px, linear-gradient(160deg,#bdeee1,#d3f7ed 65%, #a1dfcb);
+}
+.night .mirror {
+  background: radial-gradient(#fffbe376 1.5px,transparent 2px) 0 0 / 28px 28px, linear-gradient(160deg,#264985,#2b6877);
+}
+.model { width: 100%; height: 300px; filter: drop-shadow(0 8px 5px #17494626); }
+.mirror label {
+  display: flex; align-items: center; gap: 6px; width: min(100%, 228px);
+  padding: 0 14px; border-radius: 24px; background: white; color: #164f50;
+}
+.mirror label:focus-within { outline: 3px solid #d4572b; }
+.mirror input {
+  min-width: 0; width: 100%; height: 44px; font: 550 17px var(--display); background: none;
+  border: 0; outline: 0; padding: 0; text-align: center;
+}
+.mirror input::placeholder { color: #4a696a; opacity: 1; }
+.rails { display: grid; gap: 14px; align-content: center; }
+[data-look] { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; }
+[data-look] strong { grid-column: 1/-1; text-align: left; font: 550 19px/1 var(--display); }
+[data-look] button {
+  display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; width: 100%;
+  background: #fff; border: 2px solid #164f501d; border-radius: 29%;
+}
+[data-look] button:hover { border-color: #83b4a4; }
+[data-look] [aria-pressed=true] { border-color: #184f50; background: #ffefbf; box-shadow: 0 0 0 2px var(--gold); }
+[data-look] svg { width: 90%; }
+[data-look=paint] button, [data-look=paint] button::after { border-radius: 50%; }
+[data-look=paint] button::after { content: ""; width: 86%; aspect-ratio: 1; background: var(--swatch); box-shadow: inset 0 -4px #0001; }
+.tailor-actions, .tailor-actions button { display: flex; align-items: center; gap: 10px; }
+.tailor-actions button { min-height: 46px; border-radius: 30px; padding: 0 20px; font: 550 18px var(--display); }
+.tailor-actions .reset-look { margin-right: auto; padding: 0 8px; }
+.tailor-actions .sticker { background: var(--card); border: 2px solid var(--line); }
+.tailor-actions .done { background: var(--gold); color: #123f40; padding-inline: 36px; }
+.tailor-actions button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sticker-note:empty { display: none; }
+@media (max-width: 675px) {
+  #wardrobe { width: min(96%, 420px); padding: 17px 14px 12px; max-height: 97dvh; }
+  #wardrobe .close { right: 5px; top: 5px; }
+  .fitting { grid-template-columns: 1fr; margin: 14px 0; gap: 12px; }
+  .mirror { padding: 6px 10px 10px; grid-template-rows: auto auto; background-size: auto, 20px 20px, auto; }
+  .model { height: clamp(115px, 100dvh - 497px, 225px); }
+  .rails { gap: 10px; }
+  [data-look] { gap: 5px; grid-template-columns: repeat(5,minmax(44px,54px)); justify-content: space-between; }
+  [data-look] button { max-height: 53px; aspect-ratio: auto; height: clamp(44px,6.3dvh,53px); }
+  [data-look] svg { width: 42px; height: 38px; }
+  [data-look] strong { font-size: 16px; }
+  [data-look=paint] button { width: auto; aspect-ratio: 1; justify-self: center; }
+  .tailor-actions { gap: 6px; }
+  .tailor-actions button { font-size: 16px; padding: 0 10px; gap: 5px; }
+  .tailor-actions .done { padding: 0 15px; }
+}
+@media (max-width: 365px) {
+  .tailor-actions .reset-look { padding: 0; }
+  .tailor-actions .sticker svg { display: none; }
+  #wardrobe h2 { font-size: 23px; }
+}
+@media (max-width: 675px) and (max-height: 650px) {
+  #wardrobe { padding-block: 10px 8px; max-height: 99dvh; }
+  .model { height: 100px; }
+  .fitting { margin: 9px 0; gap: 7px; }
+  .mirror { padding-block: 0 5px; }
+  .rails { gap: 5px; }
+  [data-look] { row-gap: 3px; }
+  .tailor-actions button { min-height: 44px; }
+}
+@media (min-width: 676px) and (max-height: 530px) {
+  #wardrobe { padding: 13px 20px; }
+  #wardrobe h2 { font-size: 24px; }
+  .fitting { margin: 12px 0; }
+  .rails { gap: 7px; }
+  [data-look] { grid-template-columns: repeat(5, 46px); gap: 4px 9px; }
+  [data-look] strong { font-size: 16px; }
+  .model { height: 190px; }
+}

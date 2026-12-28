@@ -46,7 +46,7 @@
   function setWinter(enabled) {
     winter = enabled;
     street.classList.toggle("winter", winter);
-    document.querySelector("#scarf").setAttribute("opacity", winter ? "1" : "0");
+    wardrobe.winter(winter);
     weather.querySelector("span").textContent = winter ? "Thaw out" : "Let it snow";
     caption.textContent = winter ? destination.winter : destination.lines[0];
     lightStreet();
@@ -106,29 +106,15 @@
   visit(stops[1]);
   document.querySelector("#village").hidden = false;
 
-  // Flatten the current SVG (including its paint filter and hat) into a souvenir.
-  // The embedded image must be self-contained when loaded as an SVG image.
-  async function portrait() {
-    const svg = document.querySelector(".snail svg").cloneNode(true);
-    svg.setAttribute("viewBox", "0 -115 1000 1066");
-    svg.setAttribute("width", "500");
-    svg.setAttribute("height", "533");
-    svg.removeAttribute("style");
-    svg.querySelectorAll(".eyelid").forEach(eye => eye.remove());
-    const body = svg.querySelector("image");
-    const base = new Image();
-    base.src = body.getAttribute("href");
-    await base.decode();
-    const temp = document.createElement("canvas");
-    temp.width = base.naturalWidth;
-    temp.height = base.naturalHeight;
-    temp.getContext("2d").drawImage(base, 0, 0);
-    body.setAttribute("href", temp.toDataURL());
-    const snail = new Image();
-    snail.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-    await snail.decode();
-    return snail;
+  if (typeof IntersectionObserver !== "undefined") {
+    const arrival = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .5) return;
+      arrival.disconnect();
+      if (!reduced.matches && visits.size === 1 && visits.get("foldport") === 1) welcome("foldport", 200);
+    }, {threshold: .5});
+    arrival.observe(street);
   }
+
   // Local file previews cannot export canvases containing other local files.
   save.hidden = location.protocol === "file:";
   save.onclick = async () => {
@@ -139,7 +125,7 @@
       const {name, position} = destination;
       const scenery = new Image();
       scenery.src = landscape.src;
-      const [snail] = await Promise.all([portrait(), scenery.decode(), document.fonts.ready]);
+      const [snail] = await Promise.all([wardrobe.portrait(), scenery.decode(), document.fonts.ready]);
       const canvas = document.createElement("canvas");
       canvas.width = 1800;
       canvas.height = 816;

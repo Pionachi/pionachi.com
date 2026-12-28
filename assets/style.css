@@ -1,8 +1,8 @@
-@font-face { font-family: "Nunito Sans"; font-weight: 400; font-display: swap; src: url(fonts/nunito-sans-400.ttf) format("truetype"); }
-@font-face { font-family: "Nunito Sans"; font-weight: 700; font-display: swap; src: url(fonts/nunito-sans-700.ttf) format("truetype"); }
-@font-face { font-family: "Nunito Sans"; font-weight: 800; font-display: swap; src: url(fonts/nunito-sans-800.ttf) format("truetype"); }
-@font-face { font-family: "Nunito Sans"; font-weight: 900; font-display: swap; src: url(fonts/nunito-sans-900.ttf) format("truetype"); }
-@font-face { font-family: Fredoka; src: url(fonts/Fredoka-VF.ttf) format("truetype"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Nunito Sans"; font-weight: 400; font-display: swap; src: url(fonts/nunito-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Nunito Sans"; font-weight: 700; font-display: swap; src: url(fonts/nunito-sans-700.woff2) format("woff2"); }
+@font-face { font-family: "Nunito Sans"; font-weight: 800; font-display: swap; src: url(fonts/nunito-sans-800.woff2) format("woff2"); }
+@font-face { font-family: "Nunito Sans"; font-weight: 900; font-display: swap; src: url(fonts/nunito-sans-900.woff2) format("woff2"); }
+@font-face { font-family: Fredoka; src: url(fonts/Fredoka-VF.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 
 :root {
   --paper: #fff7e6;
@@ -370,4 +370,13 @@ html:not(.night) .sun, .night .moon { display: none; }
     from { opacity: .25; clip-path: ellipse(40% 75% at 0% 50%); }
     to { opacity: 1; clip-path: ellipse(150% 140% at 0% 50%); }
   }
+}
+
+.homeward {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  flex-basis: 100%; font: 550 19px var(--display); overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homeward img { transition: transform .3s; }
+  .homeward:hover img { transform: rotate(-12deg) translateY(-10%); }
 }

@@ -66,7 +66,7 @@
   .watch { font-size: 14px; padding-inline: 12px; gap: 4px; }
   .watch-preview { margin-top: 4px; font-size: 15px; }
   .watch-preview:not([hidden]) + #surprise { margin-top: 0; }
-  .clip-button { width: 40px; min-height: 40px; top: 4px; right: 4px; }
+  .clip-button { top: 4px; right: 4px; }
 }
 
 /* Toy shelf and mascot */
@@ -100,19 +100,19 @@
 .eyelid { opacity: 0; }
 .quip:not(:empty) {
   position: absolute; z-index: 4; top: 0; left: 53%; translate: -50% -15%;
-  width: max-content; max-width: 72%; padding: .56em .96em;
+  width: max-content; max-width: 72%; overflow-wrap: anywhere; padding: .56em .96em;
   text-align: center; color: #164f50; background: white;
   border-radius: 25px; box-shadow: 0 4px 0 #12444914,0 9px 22px #09282916;
   font: 550 clamp(15px, 1.52vw, 20px)/1.18 var(--display); pointer-events: none;
 }
 .quip:not(:empty)::after { content: ""; position: absolute; right: 20%; top: 95%; border: 10px solid transparent; border-top-color: white; border-right: 0; }
 .dream { display: none; pointer-events: none; }
-.night .dream { display: flex; position: absolute; right: 6%; top: 32%; color: #efe6b8; rotate: -21deg; }
+.night .dream, .scene.napping .dream { display: flex; position: absolute; right: 6%; top: 32%; color: #efe6b8; rotate: -21deg; }
 .dream i { font: 600 clamp(16px,1.8vw,26px) var(--display); }
 .dream i:nth-child(2) { translate: 4px -60%; scale: .76; }
 .dream i:last-child { translate: 5px -105%; scale: .56; }
-.night .snail:not(:hover,:focus-visible) .eyelid { opacity: 1; }
-.scene:has(.snail:is(:hover,:focus-visible)) .dream { visibility: hidden; }
+.scene.napping .snail .eyelid, .night .snail:not(:hover,:focus-visible) .eyelid { opacity: 1; }
+.scene:not(.napping):has(.snail:is(:hover,:focus-visible)) .dream { visibility: hidden; }
 .night body:has(.hero) {
   background: linear-gradient(90deg,#11233b88 10%,transparent 72%),url(studio/stars.svg) center 52px repeat,radial-gradient(ellipse 60% 620px at 76% 5%, #344576, transparent),
     linear-gradient(#11233b,#142640 62%,#233555);
@@ -138,10 +138,10 @@
   .quip:not(:empty) { top: 4%; left: 46%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.night) .snail .eyelid { animation: blink 6.7s infinite; }
-  .night .dream i { animation: dreaming 2.8s ease-in-out infinite; }
-  .night .dream i:nth-child(2) { animation-delay: .32s; }
-  .night .dream i:last-child { animation-delay: .64s; }
+  html:not(.night) .scene:not(.napping) .snail .eyelid { animation: blink 6.7s infinite; }
+  .dream i { animation: dreaming 2.8s ease-in-out infinite; }
+  .dream i:nth-child(2) { animation-delay: .32s; }
+  .dream i:last-child { animation-delay: .64s; }
   @keyframes blink { 0%, 86%, 89%, 100% { opacity: 0; } 87%,88% { opacity: 1; } }
   @keyframes dreaming { 50% { transform: translateY(-30%); opacity: .4; } }
 }
@@ -248,11 +248,11 @@
 .headshots { padding-left: 10px; }
 .headshots i {
   width: 43px; height: 43px; margin-left: -10px; border-radius: 50%; border: 2px solid white;
-  box-shadow: 0 3px 5px #1b332329; background-size: 300% 200%; transition: transform .24s;
+  background-color: var(--mint); box-shadow: 0 3px 5px #1b332329; background-size: 300% 200%; transition: transform .24s;
 }
-.neighbors button:first-child i, .headshots i:first-child, .pose-sheet[data-actor=snail] { background-image: url(studio/snail-poses.webp); }
-.neighbors button:nth-child(2) i, .headshots i:nth-child(2), .pose-sheet[data-actor=pawn] { background-image: url(studio/pawn-poses.webp); }
-.neighbors button:last-child i, .headshots i:last-child, .pose-sheet[data-actor=chick] { background-image: url(studio/chick-poses.webp); }
+.portraits-ready .neighbors button:first-child i, .portraits-ready .headshots i:first-child, .pose-sheet[data-actor=snail] { background-image: url(studio/snail-poses.webp); }
+.portraits-ready .neighbors button:nth-child(2) i, .portraits-ready .headshots i:nth-child(2), .pose-sheet[data-actor=pawn] { background-image: url(studio/pawn-poses.webp); }
+.portraits-ready .neighbors button:last-child i, .portraits-ready .headshots i:last-child, .pose-sheet[data-actor=chick] { background-image: url(studio/chick-poses.webp); }
 .headshots i:nth-child(2) { background-position: right top; translate: 0 -4px; }
 .headshots i:last-child { background-position: 50% top; }
 .meet-cast:is(:hover,:focus-visible) i:nth-child(odd) { transform: rotate(-9deg) translateY(-4px); }
@@ -350,4 +350,18 @@
   .neighbors button { bottom: 12%; }
   .neighbors button:nth-child(2) { left: 50%; bottom: 5%; }
   .neighbors button:last-child { left: 82%; bottom: 11%; }
+}
+
+html:not(.night) .scene.napping .dream { color: var(--ink); }
+.flyby {
+  position: fixed; pointer-events: none; z-index: 4; left: 0; top: 17%;
+  width: clamp(44px,5.4vw,74px); aspect-ratio: 1;
+  background: url(studio/flock.webp) 100% 0 / 300% 200% no-repeat;
+  animation: crossing 3.6s linear both;
+}
+@keyframes crossing {
+  0% { transform: translate(-110%,4vh) rotate(-14deg); }
+  29% { transform: translate(28vw,-8vh) rotate(7deg); }
+  64% { transform: translate(64vw,2vh) rotate(9deg); }
+  100% { transform: translate(103vw,-10vh) rotate(-17deg); }
 }

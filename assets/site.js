@@ -156,3 +156,24 @@ if ("onpageswap" in window && "onpagereveal" in window) {
   window.addEventListener("pageswap", event => matchCover(event.viewTransition, event.activation?.entry?.url));
   window.addEventListener("pagereveal", event => matchCover(event.viewTransition, window.navigation?.activation?.from?.url));
 }
+
+// Bring a dressed-up snail along to the catalog and game pages.
+if (document.querySelector(".game-grid, .game-hero")) {
+  const footer = document.querySelector(".site-footer .wrap");
+  function bringSnail() {
+    try {
+      footer.querySelector(".homeward")?.remove();
+      const avatar = sessionStorage.getItem("snail-avatar");
+      if (!avatar?.startsWith("data:image/png;base64,")) return;
+      const home = document.createElement("a");
+      home.className = "homeward";
+      home.href = "/";
+      const image = new Image(64, 68);
+      image.src = avatar;
+      image.alt = "";
+      home.append(image, "Take " + (sessionStorage.getItem("snail-name") || "me") + " home");
+      footer.prepend(home);
+    } catch { /* A regular footer works without session storage. */ }
+  }
+  window.addEventListener("pageshow", bringSnail);
+}
